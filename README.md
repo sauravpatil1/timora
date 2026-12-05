@@ -2,7 +2,7 @@
 
 Dream it. Live it. Remember it.
 
-A local-first React Native application for keeping a timeline and turning bucket-list experiences into memories. This increment supports manual entries, shared bucket-list experiences, checklists and completion tracking.
+A local-first React Native application for keeping a timeline and turning bucket-list experiences into memories. This increment supports manual entries, shared bucket-list experiences, checklists and completion tracking. Scan device photos from Timeline or Memories to create daily photo memories. Places opens geotagged photos on a map. See [media indexing and map configuration](docs/MEDIA_INDEXING.md).
 
 ## Run in the configured workspace
 

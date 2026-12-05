@@ -2,10 +2,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
+  Image,
   Modal,
   Pressable,
   Share,
   StatusBar,
+  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -21,6 +23,11 @@ import {
 import * as db from './src/database/repository';
 import { Bucket } from './src/features/Bucket';
 import { Editor, type FormKind } from './src/features/Editor';
+import { Gallery } from './src/features/gallery/Gallery';
+import { Places } from './src/features/gallery/Places';
+const localStyles = StyleSheet.create({
+  cover: { width: '100%', height: 160, borderRadius: 16 },
+});
 const tabs = [
   'Timeline',
   'Memories',
@@ -28,7 +35,11 @@ const tabs = [
   'Places',
   'Bucket list',
 ] as const;
-function Timory() {
+function Timory({ nativeMapEnabled = false }: { nativeMapEnabled?: boolean }) {
+  const [gallery, setGallery] = useState<{
+    day?: string;
+    location?: db.PhotoLocation;
+  }>();
   const p = usePalette(),
     [stage, setStage] = useState<'Loading' | 'Welcome' | 'Ready' | 'Error'>(
       'Loading',
@@ -144,6 +155,15 @@ function Timory() {
                       ? 'Favourite memories'
                       : 'My places'}
                   </Label>
+                  {tab === 'Places' ? (
+                    <Places
+                      revision={revision}
+                      enabled={nativeMapEnabled}
+                      open={location => setGallery({ location })}
+                    />
+                  ) : (
+                    <Button label="Photos" onPress={() => setGallery({})} />
+                  )}
                   <Field
                     label="Search your entries"
                     value={query}
@@ -196,7 +216,20 @@ function Timory() {
                       .filter(Boolean)
                       .join('  ·  ')}
                   </Label>
+                  {item.coverUri && (
+                    <Image
+                      source={{ uri: item.coverUri }}
+                      accessibilityLabel="Photo memory cover"
+                      style={localStyles.cover}
+                    />
+                  )}
                   <Label variant="heading">{item.title}</Label>
+                  {item.photoDay && (
+                    <Button
+                      label="View photos"
+                      onPress={() => setGallery({ day: item.photoDay })}
+                    />
+                  )}
                   {!!item.body && <Label>{item.body}</Label>}
                   <View style={styles.row}>
                     <Button
@@ -313,10 +346,25 @@ function Timory() {
                   }}
                 />
               ))}
+              <Button
+                label="Import photos"
+                onPress={() => {
+                  showSheet(false);
+                  setGallery({});
+                }}
+              />
               <Button label="Cancel" onPress={() => showSheet(false)} />
             </View>
           </SafeAreaView>
         </Modal>
+      )}
+      {gallery && (
+        <Gallery
+          day={gallery.day}
+          location={gallery.location}
+          changed={refresh}
+          close={() => setGallery(undefined)}
+        />
       )}
       {form && (
         <Editor
@@ -342,10 +390,10 @@ function Timory() {
     </SafeAreaView>
   );
 }
-export default function App() {
+export default function App(props: { nativeMapEnabled?: boolean } = {}) {
   return (
     <SafeAreaProvider>
-      <Timory />
+      <Timory {...props} />
     </SafeAreaProvider>
   );
 }

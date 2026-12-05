@@ -11,8 +11,8 @@ Current increment covers parts of phases 1, 2 and 5. The original product scope 
 - [ ] Finish phase 1 navigation stacks, profile, theme overrides and onboarding screens. Direct versioned SQL is used in this increment. Drizzle and React Navigation are pending.
 - [ ] Finish phase 2 catalogue descriptions, artwork, difficulty, featured filters, editable lists, individual deadlines and birth-date-based target calculations.
 - [ ] Phase 3 vision generation contracts, mock jobs, image storage, selection, history, selection persistence and exports.
-- [ ] Phase 4 permissions, real media adapters, metadata and resumable indexing.
-- [ ] Phase 5 automatic event grouping, media viewer, photo attachments and Dream vs Reality.
+- [ ] Phase 4 remaining work includes video metadata, change subscriptions and automatic incremental updates.
+- [ ] Phase 5 remaining work includes richer event grouping, video playback, manual attachments and Dream vs Reality.
 - [ ] Phase 6 maps, insights, throwbacks, global search, notifications and graphical recap exports.
 - [ ] Phase 7 security settings, OS backup policy review, biometric lock, portable backups, reset, processing queues and remote contracts.
 - [ ] Phase 8 device benchmarks, accessibility audit, release builds, broader automated and Maestro tests.
@@ -23,4 +23,10 @@ TypeScript, Jest repository tests with an in-memory SQLite database, Android deb
 
 ## Next increment
 
-Finish editable experience details and deadlines, then implement durable development-only vision generation and local file retention before adding gallery permissions. Production-readiness requires the outstanding acceptance criteria in PRODUCT_REQUIREMENTS.md.
+Finish editable experience details and deadlines, then implement durable development-only vision generation and local file retention. Production-readiness requires the outstanding acceptance criteria in PRODUCT_REQUIREMENTS.md.
+
+## Photo and map increment
+
+Implemented on-demand still photo scanning, full and limited access paths, nullable GPS extraction, transactional checkpoints, paged galleries, individual photo viewing, automatic daily timeline entries, location groups and per-place albums. Places integrates the Google Maps Android SDK, an iOS native map, and cross-platform Google Maps links. Embedded Google tiles require a restricted Android key. See MEDIA_INDEXING.md for configuration and current limits. Video support, automatic incremental refresh and scalable viewport clustering remain open.
+
+Android validation used a separate emulator and a synthetic geotagged JPEG. Granting selected-photo access indexed the fixture, opened its viewer, created a daily timeline entry and displayed its expected coordinate group. Opening Google Maps launched the Maps activity at the expected coordinates. Both native debug builds, TypeScript and five Jest tests passed. Android embedded map tiles require a configured key and have not been verified.

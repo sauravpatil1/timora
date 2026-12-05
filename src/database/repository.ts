@@ -9,6 +9,8 @@ export type Entry = {
   day: string;
   kind: EntryKind;
   place: string;
+  photoDay?: string;
+  coverUri?: string;
   favorite: number;
 };
 export type Dream = {
@@ -36,7 +38,7 @@ export async function initialize() {
   const version = Number(
     (await database.execute('PRAGMA user_version')).rows[0].user_version,
   );
-  if (version > 2) throw Error('Unsupported version');
+  if (version > 4) throw Error('Unsupported version');
   if (version === 0)
     await database.transaction(async tx => {
       for (const sql of [
@@ -68,6 +70,29 @@ export async function initialize() {
       );
       await tx.execute('CREATE INDEX steps_by_dream ON steps(dream_id,id)');
       await tx.execute('PRAGMA user_version=2');
+    });
+  if (version < 3)
+    await database.transaction(async tx => {
+      await tx.execute(
+        'CREATE TABLE photos(id TEXT PRIMARY KEY, uri TEXT NOT NULL, filename TEXT, timestamp REAL, latitude REAL, longitude REAL, day TEXT)',
+      );
+      await tx.execute(
+        'CREATE INDEX photos_by_date ON photos(timestamp DESC,id)',
+      );
+      await tx.execute(
+        'CREATE TABLE photo_days(day TEXT PRIMARY KEY,entry_id INTEGER REFERENCES entries ON DELETE SET NULL)',
+      );
+      await tx.execute('PRAGMA user_version=3');
+    });
+  if (version < 4)
+    await database.transaction(async tx => {
+      await tx.execute(
+        'CREATE INDEX photos_by_day ON photos(day,timestamp DESC,id)',
+      );
+      await tx.execute(
+        'CREATE INDEX located_photos ON photos(ROUND(latitude,3),ROUND(longitude,3)) WHERE latitude IS NOT NULL AND longitude IS NOT NULL',
+      );
+      await tx.execute('PRAGMA user_version=4');
     });
 }
 export type TargetKind = 'Lifetime' | 'Age' | 'Year' | 'Date';
@@ -101,7 +126,7 @@ export function validDay(value: string) {
 export async function entries(query: string) {
   return (
     await database.execute(
-      'SELECT * FROM entries WHERE instr(lower(title || char(10) || body || char(10) || place || day),lower(?))>0 ORDER BY day DESC,id DESC',
+      'SELECT entries.*,photo_days.day photoDay,(SELECT uri FROM photos WHERE photos.day=photo_days.day ORDER BY timestamp DESC,id LIMIT 1) coverUri FROM entries LEFT JOIN photo_days ON photo_days.entry_id=entries.id WHERE instr(lower(title || char(10) || body || char(10) || place || entries.day),lower(?))>0 ORDER BY entries.day DESC,id DESC',
       [query],
     )
   ).rows as Entry[];
@@ -214,3 +239,87 @@ export async function onboarded() {
 }
 export const finishWelcome = () =>
   database.execute("INSERT OR REPLACE INTO preferences VALUES('welcome','1')");
+
+export type Photo = {
+  id: string;
+  uri: string;
+  filename: string | null;
+  timestamp: number | null;
+  latitude: number | null;
+  longitude: number | null;
+  day: string | null;
+};
+export async function photoCheckpoint() {
+  const row = (
+    await database.execute(
+      "SELECT value FROM preferences WHERE key='photo_cursor'",
+    )
+  ).rows[0];
+  return row ? String(row.value) : undefined;
+}
+export async function indexPhotos(photos: Photo[], cursor?: string) {
+  await database.transaction(async tx => {
+    for (const p of photos) {
+      await tx.execute(
+        'INSERT INTO photos(id,uri,filename,timestamp,latitude,longitude,day) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET uri=excluded.uri,filename=excluded.filename,timestamp=excluded.timestamp,latitude=excluded.latitude,longitude=excluded.longitude,day=excluded.day',
+        [p.id, p.uri, p.filename, p.timestamp, p.latitude, p.longitude, p.day],
+      );
+    }
+    for (const day of new Set(
+      photos.map(p => p.day).filter((v): v is string => !!v),
+    )) {
+      const existing = await tx.execute(
+        'SELECT day FROM photo_days WHERE day=?',
+        [day],
+      );
+      if (!existing.rows.length) {
+        await tx.execute(
+          "INSERT INTO entries(title,body,day,kind) VALUES('Photo memories','',?,'Memory')",
+          [day],
+        );
+        await tx.execute(
+          'INSERT INTO photo_days VALUES(?,last_insert_rowid())',
+          [day],
+        );
+      }
+    }
+    if (cursor)
+      await tx.execute(
+        "INSERT OR REPLACE INTO preferences VALUES('photo_cursor',?)",
+        [cursor],
+      );
+    else await tx.execute("DELETE FROM preferences WHERE key='photo_cursor'");
+  });
+}
+export type PhotoLocation = { latitude: number; longitude: number };
+export async function photoPage(
+  offset: number,
+  day?: string,
+  location?: PhotoLocation,
+) {
+  if (location)
+    return (
+      await database.execute(
+        'SELECT * FROM photos WHERE ROUND(latitude,3)=? AND ROUND(longitude,3)=? ORDER BY timestamp DESC,id LIMIT 48 OFFSET ?',
+        [location.latitude, location.longitude, offset],
+      )
+    ).rows as Photo[];
+  const query =
+    'SELECT * FROM photos' +
+    (day ? ' WHERE day=?' : '') +
+    ' ORDER BY timestamp DESC,id LIMIT 48 OFFSET ?';
+  return (await database.execute(query, day ? [day, offset] : [offset]))
+    .rows as Photo[];
+}
+export async function photoPlaces() {
+  return (
+    await database.execute(
+      'SELECT MIN(id) id,ROUND(latitude,3) latitude,ROUND(longitude,3) longitude,COUNT(*) total FROM photos WHERE latitude IS NOT NULL AND longitude IS NOT NULL GROUP BY ROUND(latitude,3),ROUND(longitude,3) ORDER BY total DESC,id LIMIT 500',
+    )
+  ).rows as {
+    id: string;
+    latitude: number;
+    longitude: number;
+    total: number;
+  }[];
+}

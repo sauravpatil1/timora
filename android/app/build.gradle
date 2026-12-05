@@ -82,6 +82,7 @@ android {
         applicationId "com.timora"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+        resValue "string", "timory_maps_key", providers.gradleProperty("TIMORY_MAPS_KEY").orElse(providers.environmentVariable("TIMORY_MAPS_KEY")).getOrElse("")
         versionCode 1
         versionName "1.0"
     }

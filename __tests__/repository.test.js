@@ -78,3 +78,31 @@ test('list targets validate dates and each experience owns its checklist', async
   await db.like(1);
   expect((await db.dreams())[0].saved).toBe(0);
 });
+test('photo indexing resumes, preserves edits and only maps geotagged photos', async () => {
+  const p = {
+    id: 'one',
+    uri: 'content://photos/one',
+    filename: 'one.jpg',
+    timestamp: 1,
+    day: '1970-01-01',
+    latitude: -33.9,
+    longitude: 18.4,
+  };
+  await db.indexPhotos([p], 'next');
+  expect(await db.photoCheckpoint()).toBe('next');
+  const entry = (await db.entries(''))[0];
+  await db.saveEntry({ ...entry, title: 'My trip' }, entry.id);
+  await db.indexPhotos([
+    p,
+    { ...p, id: 'two', latitude: null, longitude: null },
+  ]);
+  expect(await db.photoCheckpoint()).toBeUndefined();
+  expect(await db.entries('My trip')).toHaveLength(1);
+  expect(await db.photoPage(0, p.day)).toHaveLength(2);
+  expect(await db.photoPlaces()).toEqual([
+    { id: 'one', latitude: -33.9, longitude: 18.4, total: 1 },
+  ]);
+  await db.removeEntry(entry.id);
+  await db.indexPhotos([p]);
+  expect(await db.entries('')).toHaveLength(0);
+});
