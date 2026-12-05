@@ -1,0 +1,216 @@
+import { open } from '@op-engineering/op-sqlite';
+import catalogue from '../features/catalogue.json';
+
+export type EntryKind = 'Memory' | 'Milestone' | 'Journal' | 'Achievement';
+export type Entry = {
+  id: number;
+  title: string;
+  body: string;
+  day: string;
+  kind: EntryKind;
+  place: string;
+  favorite: number;
+};
+export type Dream = {
+  id: number;
+  title: string;
+  body: string;
+  category: string;
+  saved: number;
+  done: number;
+};
+export type Collection = {
+  target: string;
+  target_kind: TargetKind;
+  id: number;
+  title: string;
+  body: string;
+  total: number;
+  complete: number;
+};
+let database: ReturnType<typeof open>;
+export async function initialize() {
+  database = open({ name: 'timory.sqlite' });
+  await database.execute('PRAGMA foreign_keys=ON');
+  await database.execute('PRAGMA journal_mode=WAL');
+  const version = Number(
+    (await database.execute('PRAGMA user_version')).rows[0].user_version,
+  );
+  if (version > 2) throw Error('Unsupported version');
+  if (version === 0)
+    await database.transaction(async tx => {
+      for (const sql of [
+        'CREATE TABLE dreams(id INTEGER PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,category TEXT NOT NULL,saved INTEGER NOT NULL DEFAULT 0)',
+        'CREATE TABLE lists(id INTEGER PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL)',
+        'CREATE TABLE members(list_id INTEGER REFERENCES lists ON DELETE CASCADE,dream_id INTEGER REFERENCES dreams ON DELETE CASCADE,PRIMARY KEY(list_id,dream_id))',
+        `CREATE TABLE entries(id INTEGER PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,kind TEXT NOT NULL,day TEXT NOT NULL,place TEXT NOT NULL DEFAULT '',favorite INTEGER NOT NULL DEFAULT 0,dream_id INTEGER UNIQUE REFERENCES dreams)`,
+        'CREATE TABLE preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL)',
+        'CREATE INDEX chronological ON entries(day DESC,id DESC)',
+      ])
+        await tx.execute(sql);
+      for (const item of catalogue)
+        await tx.execute(
+          'INSERT INTO dreams(id,title,body,category) VALUES(?,?,?,?)',
+          [item.id, item.title, item.description, item.category],
+        );
+      await tx.execute('PRAGMA user_version=1');
+    });
+  if (version < 2)
+    await database.transaction(async tx => {
+      await tx.execute(
+        "ALTER TABLE lists ADD COLUMN target_kind TEXT NOT NULL DEFAULT 'Lifetime'",
+      );
+      await tx.execute(
+        "ALTER TABLE lists ADD COLUMN target TEXT NOT NULL DEFAULT ''",
+      );
+      await tx.execute(
+        'CREATE TABLE steps(id INTEGER PRIMARY KEY,dream_id INTEGER NOT NULL REFERENCES dreams ON DELETE CASCADE,title TEXT NOT NULL,done INTEGER NOT NULL DEFAULT 0)',
+      );
+      await tx.execute('CREATE INDEX steps_by_dream ON steps(dream_id,id)');
+      await tx.execute('PRAGMA user_version=2');
+    });
+}
+export type TargetKind = 'Lifetime' | 'Age' | 'Year' | 'Date';
+export function validTarget(kind: TargetKind, value: string) {
+  switch (kind) {
+    case 'Age':
+      return /^[1-9]\d{0,2}$/.test(value) && Number(value) <= 125;
+    case 'Year':
+      return /^[1-9]\d{3}$/.test(value);
+    case 'Date':
+      return validDay(value);
+    case 'Lifetime':
+      return value === '';
+  }
+}
+export function today() {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+export function validDay(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T12:00:00Z');
+  return (
+    Number.isFinite(date.getTime()) && date.toISOString().startsWith(value)
+  );
+}
+export async function entries(query: string) {
+  return (
+    await database.execute(
+      'SELECT * FROM entries WHERE instr(lower(title || char(10) || body || char(10) || place || day),lower(?))>0 ORDER BY day DESC,id DESC',
+      [query],
+    )
+  ).rows as Entry[];
+}
+export async function saveEntry(
+  entry: Omit<Entry, 'favorite' | 'id'>,
+  id?: number,
+) {
+  if (!entry.title.trim() || !validDay(entry.day)) throw Error('Invalid entry');
+  const args = [
+    entry.title.trim(),
+    entry.body,
+    entry.day,
+    entry.place,
+    entry.kind,
+  ];
+  if (id)
+    await database.execute(
+      'UPDATE entries SET title=?,body=?,day=?,place=?,kind=? WHERE id=?',
+      [...args, id],
+    );
+  else
+    await database.execute(
+      'INSERT INTO entries(title,body,day,place,kind) VALUES(?,?,?,?,?)',
+      args,
+    );
+}
+export const favorite = (id: number) =>
+  database.execute('UPDATE entries SET favorite=1-favorite WHERE id=?', [id]);
+export const removeEntry = (id: number) =>
+  database.execute('DELETE FROM entries WHERE id=?', [id]);
+export async function dreams() {
+  return (
+    await database.execute(
+      'SELECT d.*, EXISTS(SELECT 1 FROM entries e WHERE e.dream_id=d.id) AS done FROM dreams d ORDER BY d.id',
+    )
+  ).rows as Dream[];
+}
+export async function lists() {
+  return (
+    await database.execute(
+      'SELECT l.*,COUNT(m.dream_id) total,COUNT(e.id) complete FROM lists l LEFT JOIN members m ON m.list_id=l.id LEFT JOIN entries e ON e.dream_id=m.dream_id GROUP BY l.id ORDER BY l.id DESC',
+    )
+  ).rows as Collection[];
+}
+export async function membership(listId: number) {
+  return (
+    await database.execute('SELECT dream_id FROM members WHERE list_id=?', [
+      listId,
+    ])
+  ).rows.map(r => Number(r.dream_id));
+}
+export async function createList(
+  title: string,
+  body: string,
+  kind: TargetKind = 'Lifetime',
+  value = '',
+) {
+  if (!validTarget(kind, value)) throw Error('Invalid target');
+  await database.execute(
+    'INSERT INTO lists(title,body,target_kind,target) VALUES(?,?,?,?)',
+    [title.trim(), body, kind, value],
+  );
+}
+export type Step = { id: number; title: string; done: number };
+export async function steps(id: number) {
+  return (
+    await database.execute('SELECT * FROM steps WHERE dream_id=? ORDER BY id', [
+      id,
+    ])
+  ).rows as Step[];
+}
+export async function addStep(id: number, title: string) {
+  if (title.trim())
+    await database.execute('INSERT INTO steps(dream_id,title) VALUES(?,?)', [
+      id,
+      title.trim(),
+    ]);
+}
+export const toggleStep = (id: number) =>
+  database.execute('UPDATE steps SET done=1-done WHERE id=?', [id]);
+export const createDream = (title: string, body: string) =>
+  database.execute(
+    'INSERT INTO dreams(title,body,category,saved) VALUES(?,?,?,1)',
+    [title.trim(), body, 'Personal'],
+  );
+export const like = (id: number) =>
+  database.execute('UPDATE dreams SET saved=1-saved WHERE id=?', [id]);
+export const setMember = (list: number, dream: number, add: boolean) =>
+  database.execute(
+    add
+      ? 'INSERT OR IGNORE INTO members VALUES(?,?)'
+      : 'DELETE FROM members WHERE list_id=? AND dream_id=?',
+    [list, dream],
+  );
+export async function complete(id: number, done: boolean) {
+  if (done)
+    await database.execute(
+      "INSERT OR IGNORE INTO entries(title,body,kind,day,dream_id) SELECT title,body,'Achievement',?,id FROM dreams WHERE id=?",
+      [today(), id],
+    );
+  else await database.execute('DELETE FROM entries WHERE dream_id=?', [id]);
+}
+
+export async function onboarded() {
+  return (
+    (await database.execute("SELECT 1 FROM preferences WHERE key='welcome'"))
+      .rows.length > 0
+  );
+}
+export const finishWelcome = () =>
+  database.execute("INSERT OR REPLACE INTO preferences VALUES('welcome','1')");

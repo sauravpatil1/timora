@@ -1,0 +1,80 @@
+import * as db from '../src/database/repository';
+jest.mock('@op-engineering/op-sqlite', () => ({
+  open: () => {
+    const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+    const connection = new DatabaseSync(':memory:');
+    const execute = async (sql, args = []) => ({
+      rows: connection.prepare(sql).all(...args),
+    });
+    return {
+      execute,
+      transaction: async work => {
+        connection.exec('BEGIN');
+        try {
+          await work({ execute });
+          connection.exec('COMMIT');
+        } catch (error) {
+          connection.exec('ROLLBACK');
+          throw error;
+        }
+      },
+    };
+  },
+}));
+beforeEach(db.initialize);
+test('shared dreams count once in timeline and undo updates both lists', async () => {
+  await db.createList('Summer', '');
+  await db.createList('Someday', '');
+  await db.setMember(1, 1, true);
+  await db.setMember(2, 1, true);
+  await db.setMember(1, 1, true);
+  await db.complete(1, true);
+  await db.complete(1, true);
+  expect(await db.entries('')).toHaveLength(1);
+  expect((await db.lists()).map(l => [l.total, l.complete])).toEqual([
+    [1, 1],
+    [1, 1],
+  ]);
+  await db.complete(1, false);
+  expect(await db.entries('')).toHaveLength(0);
+  expect((await db.lists()).map(l => l.complete)).toEqual([0, 0]);
+});
+test('manual edits, local search, favourites and onboarding persist', async () => {
+  const entry = {
+    title: 'River walk',
+    body: 'Morning mist',
+    kind: 'Memory',
+    day: '2024-02-29',
+    place: 'Pune',
+  };
+  await db.saveEntry(entry);
+  expect(await db.entries('MIST')).toHaveLength(1);
+  await db.favorite(1);
+  await db.saveEntry({ ...entry, title: 'River at sunrise' }, 1);
+  expect((await db.entries('sunrise'))[0].favorite).toBe(1);
+  expect(db.validDay('2025-02-29')).toBe(false);
+  expect(await db.onboarded()).toBe(false);
+  await db.finishWelcome();
+  expect(await db.onboarded()).toBe(true);
+});
+test('list targets validate dates and each experience owns its checklist', async () => {
+  await expect(
+    db.createList('Winter', '', 'Date', '2025-02-29'),
+  ).rejects.toThrow();
+  for (const [kind, target] of [
+    ['Age', '40'],
+    ['Year', '2030'],
+    ['Lifetime', ''],
+    ['Date', '2028-02-29'],
+  ])
+    await db.createList(kind, '', kind, target);
+  expect(await db.lists()).toHaveLength(4);
+  await db.addStep(1, 'Ask about tickets');
+  await db.toggleStep((await db.steps(1))[0].id);
+  expect((await db.steps(1))[0].done).toBe(1);
+  expect(await db.steps(2)).toEqual([]);
+  await db.like(1);
+  expect((await db.dreams())[0].saved).toBe(1);
+  await db.like(1);
+  expect((await db.dreams())[0].saved).toBe(0);
+});
