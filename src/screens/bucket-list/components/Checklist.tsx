@@ -1,8 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Modal, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as db from '../database/repository';
-import { Button, Field, Label, styles, usePalette } from '../components/ui';
+import * as db from '../../../database/repository';
+import {
+  Button,
+  Field,
+  Label,
+  styles,
+  usePalette,
+} from '../../../components/ui';
 export function Checklist({
   dream,
   close,

@@ -4,7 +4,7 @@ import {
   iosRequestReadWriteGalleryPermission,
   type PhotoIdentifier,
 } from '@react-native-camera-roll/camera-roll';
-import * as db from '../../database/repository';
+import * as db from '../../../database/repository';
 export async function requestAccess() {
   if (Platform.OS === 'ios') {
     const state = await iosRequestReadWriteGalleryPermission();

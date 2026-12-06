@@ -1,16 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Linking, Platform, StyleSheet, View } from 'react-native';
+import { Alert, Platform, StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
-import { Button, Card, Label, styles } from '../../components/ui';
-import { photoPlaces } from '../../database/repository';
+import { Button, Card, Label, styles } from '../../../components/ui';
+import { photoPlaces } from '../../../database/repository';
+import { openGoogleMaps } from '../utils/openGoogleMaps';
 type Place = Awaited<ReturnType<typeof photoPlaces>>[number];
-function google(place: Place) {
-  return Linking.openURL(
-    'https://www.google.com/maps/search/?api=1&query=' +
-      encodeURIComponent(place.latitude + ',' + place.longitude),
-  ).catch(() => Alert.alert('Could not open Google Maps'));
-}
-export function Places({
+export function PhotoPlaces({
   revision,
   enabled,
   open,
@@ -80,7 +75,7 @@ export function Places({
             <Button label="View photos here" onPress={() => open(current)} />
             <Button
               label="Open in Google Maps"
-              onPress={() => google(current)}
+              onPress={() => openGoogleMaps(current)}
             />
             {places.length > 1 && (
               <Button

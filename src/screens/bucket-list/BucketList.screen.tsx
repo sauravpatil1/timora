@@ -1,62 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { FlatList, View, Alert } from 'react-native';
-import { Button, Card, Field, Label, styles } from '../components/ui';
-import * as db from '../database/repository';
-import { Checklist } from './Checklist';
-export function Bucket({
-  revision,
-  refresh,
-  create,
-}: {
-  revision: number;
-  refresh: () => void;
-  create: (kind: 'Experience' | 'Bucket list') => void;
-}) {
+import React, { useState } from 'react';
+import { FlatList, View } from 'react-native';
+import { Button, Card, Field, Label, styles } from '../../components/ui';
+import * as db from '../../database/repository';
+import { Checklist } from './components/Checklist';
+import { useWorkspace } from '../../navigation/workspace';
+import { useBucketList } from './hooks/useBucketList';
+export function BucketListScreen() {
+  const { revision, refresh, openEditor: create } = useWorkspace();
   const [checklist, showChecklist] = useState<db.Dream>();
-  const [mode, setMode] = useState<'Discover' | 'Saved' | 'Lists'>('Discover'),
-    [selected, select] = useState<number>(),
-    [all, setAll] = useState<db.Dream[]>([]),
-    [lists, setLists] = useState<db.Collection[]>([]),
-    [members, setMembers] = useState<number[]>([]),
-    [query, search] = useState(''),
-    [adding, setAdding] = useState(false);
-  useEffect(() => {
-    let live = true;
-    Promise.all([
-      db.dreams(),
-      db.lists(),
-      selected ? db.membership(selected) : Promise.resolve([]),
-    ])
-      .then(([d, l, m]) => {
-        if (live) {
-          setAll(d);
-          setLists(l);
-          setMembers(m);
-        }
-      })
-      .catch(() => Alert.alert('Could not read bucket lists'));
-    return () => {
-      live = false;
-    };
-  }, [revision, selected]);
-  async function change(p: Promise<unknown>) {
-    try {
-      await p;
-      refresh();
-    } catch {
-      Alert.alert('Could not save this change');
-    }
-  }
-  const list = lists.find(l => l.id === selected),
-    visible = all.filter(
-      d =>
-        (!list || adding || members.includes(d.id)) &&
-        (mode !== 'Saved' || d.saved) &&
-        [d.title, d.category]
-          .join(' ')
-          .toLowerCase()
-          .includes(query.toLowerCase()),
-    );
+  const {
+    mode,
+    setMode,
+    select,
+    lists,
+    members,
+    query,
+    search,
+    adding,
+    setAdding,
+    change,
+    list,
+    visible,
+  } = useBucketList(revision, refresh);
   if (checklist)
     return (
       <Checklist dream={checklist} close={() => showChecklist(undefined)} />

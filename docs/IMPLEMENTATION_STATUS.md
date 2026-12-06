@@ -8,7 +8,7 @@ Current increment covers parts of phases 1, 2 and 5. The original product scope 
 - [x] Discover 154 offline catalogue ideas in 14 categories, save or unsave, create custom experiences and multiple lists, choose a lifetime, age, year or date target, manage shared memberships and per-experience checklists.
 - [x] Complete and undo experiences with one linked achievement and SQL-computed list totals.
 - [x] Create, edit, favourite, search, share as text and delete dated memories, milestones and journal entries. Browse manually entered places.
-- [ ] Finish phase 1 navigation stacks, profile, theme overrides and onboarding screens. Direct versioned SQL is used in this increment. Drizzle and React Navigation are pending.
+- [ ] Finish phase 1 navigation stacks, profile, theme overrides and onboarding screens. Direct versioned SQL is used in this increment. React Navigation handles bottom tabs. Drizzle and native stack routes are pending.
 - [ ] Finish phase 2 catalogue descriptions, artwork, difficulty, featured filters, editable lists, individual deadlines and birth-date-based target calculations.
 - [ ] Phase 3 vision generation contracts, mock jobs, image storage, selection, history, selection persistence and exports.
 - [ ] Phase 4 remaining work includes video metadata, change subscriptions and automatic incremental updates.
