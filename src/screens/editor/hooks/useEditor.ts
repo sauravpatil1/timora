@@ -13,6 +13,9 @@ export function useEditor(
     [day, setDay] = useState(entry?.day ?? db.today());
   const [targetKind, setTargetKind] = useState<db.TargetKind>('Lifetime'),
     [target, setTarget] = useState('');
+  const [attachments, setAttachments] = useState<db.Attachment[]>(
+    entry?.attachments ?? [],
+  );
   const busy = useRef(false);
   const dated = kind !== 'Bucket list' && kind !== 'Experience';
   async function save() {
@@ -30,9 +33,14 @@ export function useEditor(
     busy.current = true;
     try {
       if (kind === 'Bucket list')
-        await db.createList(title, body, targetKind, target);
-      else if (kind === 'Experience') await db.createDream(title, body);
-      else await db.saveEntry({ title, body, kind, day, place }, entry?.id);
+        await db.createList(title, body, targetKind, target, attachments);
+      else if (kind === 'Experience')
+        await db.createDream(title, body, attachments);
+      else
+        await db.saveEntry(
+          { title, body, kind, day, place, attachments },
+          entry?.id,
+        );
       saved();
     } catch {
       Alert.alert(
@@ -56,6 +64,8 @@ export function useEditor(
     setTargetKind,
     target,
     setTarget,
+    attachments,
+    setAttachments,
     dated,
     save,
   };

@@ -2,7 +2,20 @@ import { open } from '@op-engineering/op-sqlite';
 import catalogue from '../features/catalogue.json';
 
 export type EntryKind = 'Memory' | 'Milestone' | 'Journal' | 'Achievement';
-export type Entry = {
+export type Attachment = {
+  kind: 'photo' | 'document';
+  uri: string;
+  name: string;
+  bookmark?: string;
+};
+type WithAttachments = { attachments?: Attachment[] };
+function unpack<T>(rows: Record<string, unknown>[]): T[] {
+  return rows.map(({ attachment_refs, ...record }) => ({
+    ...record,
+    attachments: JSON.parse(String(attachment_refs)),
+  })) as T[];
+}
+export type Entry = WithAttachments & {
   id: number;
   title: string;
   body: string;
@@ -13,7 +26,7 @@ export type Entry = {
   coverUri?: string;
   favorite: number;
 };
-export type Dream = {
+export type Dream = WithAttachments & {
   id: number;
   title: string;
   body: string;
@@ -21,7 +34,7 @@ export type Dream = {
   saved: number;
   done: number;
 };
-export type Collection = {
+export type Collection = WithAttachments & {
   target: string;
   target_kind: TargetKind;
   id: number;
@@ -38,7 +51,7 @@ export async function initialize() {
   const version = Number(
     (await database.execute('PRAGMA user_version')).rows[0].user_version,
   );
-  if (version > 4) throw Error('Unsupported version');
+  if (version > 5) throw Error('Unsupported version');
   if (version === 0)
     await database.transaction(async tx => {
       for (const sql of [
@@ -94,6 +107,14 @@ export async function initialize() {
       );
       await tx.execute('PRAGMA user_version=4');
     });
+  if (version < 5)
+    await database.transaction(async tx => {
+      for (const table of ['entries', 'dreams', 'lists'])
+        await tx.execute(
+          `ALTER TABLE ${table} ADD COLUMN attachment_refs TEXT NOT NULL DEFAULT '[]'`,
+        );
+      await tx.execute('PRAGMA user_version=5');
+    });
 }
 export type TargetKind = 'Lifetime' | 'Age' | 'Year' | 'Date';
 export function validTarget(kind: TargetKind, value: string) {
@@ -124,12 +145,14 @@ export function validDay(value: string) {
   );
 }
 export async function entries(query: string) {
-  return (
-    await database.execute(
-      'SELECT entries.*,photo_days.day photoDay,(SELECT uri FROM photos WHERE photos.day=photo_days.day ORDER BY timestamp DESC,id LIMIT 1) coverUri FROM entries LEFT JOIN photo_days ON photo_days.entry_id=entries.id WHERE instr(lower(title || char(10) || body || char(10) || place || entries.day),lower(?))>0 ORDER BY entries.day DESC,id DESC',
-      [query],
-    )
-  ).rows as Entry[];
+  return unpack<Entry>(
+    (
+      await database.execute(
+        'SELECT entries.*,photo_days.day photoDay,(SELECT uri FROM photos WHERE photos.day=photo_days.day ORDER BY timestamp DESC,id LIMIT 1) coverUri FROM entries LEFT JOIN photo_days ON photo_days.entry_id=entries.id WHERE instr(lower(title || char(10) || body || char(10) || place || entries.day),lower(?))>0 ORDER BY entries.day DESC,id DESC',
+        [query],
+      )
+    ).rows,
+  );
 }
 export async function saveEntry(
   entry: Omit<Entry, 'favorite' | 'id'>,
@@ -145,13 +168,17 @@ export async function saveEntry(
   ];
   if (id)
     await database.execute(
-      'UPDATE entries SET title=?,body=?,day=?,place=?,kind=? WHERE id=?',
-      [...args, id],
+      'UPDATE entries SET title=?,body=?,day=?,place=?,kind=?,attachment_refs=COALESCE(?,attachment_refs) WHERE id=?',
+      [
+        ...args,
+        entry.attachments ? JSON.stringify(entry.attachments) : null,
+        id,
+      ],
     );
   else
     await database.execute(
-      'INSERT INTO entries(title,body,day,place,kind) VALUES(?,?,?,?,?)',
-      args,
+      'INSERT INTO entries(title,body,day,place,kind,attachment_refs) VALUES(?,?,?,?,?,?)',
+      [...args, JSON.stringify(entry.attachments ?? [])],
     );
 }
 export const favorite = (id: number) =>
@@ -159,18 +186,22 @@ export const favorite = (id: number) =>
 export const removeEntry = (id: number) =>
   database.execute('DELETE FROM entries WHERE id=?', [id]);
 export async function dreams() {
-  return (
-    await database.execute(
-      'SELECT d.*, EXISTS(SELECT 1 FROM entries e WHERE e.dream_id=d.id) AS done FROM dreams d ORDER BY d.id',
-    )
-  ).rows as Dream[];
+  return unpack<Dream>(
+    (
+      await database.execute(
+        'SELECT d.*, EXISTS(SELECT 1 FROM entries e WHERE e.dream_id=d.id) AS done FROM dreams d ORDER BY d.id',
+      )
+    ).rows,
+  );
 }
 export async function lists() {
-  return (
-    await database.execute(
-      'SELECT l.*,COUNT(m.dream_id) total,COUNT(e.id) complete FROM lists l LEFT JOIN members m ON m.list_id=l.id LEFT JOIN entries e ON e.dream_id=m.dream_id GROUP BY l.id ORDER BY l.id DESC',
-    )
-  ).rows as Collection[];
+  return unpack<Collection>(
+    (
+      await database.execute(
+        'SELECT l.*,COUNT(m.dream_id) total,COUNT(e.id) complete FROM lists l LEFT JOIN members m ON m.list_id=l.id LEFT JOIN entries e ON e.dream_id=m.dream_id GROUP BY l.id ORDER BY l.id DESC',
+      )
+    ).rows,
+  );
 }
 export async function membership(listId: number) {
   return (
@@ -184,11 +215,12 @@ export async function createList(
   body: string,
   kind: TargetKind = 'Lifetime',
   value = '',
+  attachments: Attachment[] = [],
 ) {
   if (!validTarget(kind, value)) throw Error('Invalid target');
   await database.execute(
-    'INSERT INTO lists(title,body,target_kind,target) VALUES(?,?,?,?)',
-    [title.trim(), body, kind, value],
+    'INSERT INTO lists(title,body,target_kind,target,attachment_refs) VALUES(?,?,?,?,?)',
+    [title.trim(), body, kind, value, JSON.stringify(attachments)],
   );
 }
 export type Step = { id: number; title: string; done: number };
@@ -208,10 +240,14 @@ export async function addStep(id: number, title: string) {
 }
 export const toggleStep = (id: number) =>
   database.execute('UPDATE steps SET done=1-done WHERE id=?', [id]);
-export const createDream = (title: string, body: string) =>
+export const createDream = (
+  title: string,
+  body: string,
+  attachments: Attachment[] = [],
+) =>
   database.execute(
-    'INSERT INTO dreams(title,body,category,saved) VALUES(?,?,?,1)',
-    [title.trim(), body, 'Personal'],
+    'INSERT INTO dreams(title,body,category,saved,attachment_refs) VALUES(?,?,?,1,?)',
+    [title.trim(), body, 'Personal', JSON.stringify(attachments)],
   );
 export const like = (id: number) =>
   database.execute('UPDATE dreams SET saved=1-saved WHERE id=?', [id]);
@@ -225,7 +261,7 @@ export const setMember = (list: number, dream: number, add: boolean) =>
 export async function complete(id: number, done: boolean) {
   if (done)
     await database.execute(
-      "INSERT OR IGNORE INTO entries(title,body,kind,day,dream_id) SELECT title,body,'Achievement',?,id FROM dreams WHERE id=?",
+      "INSERT OR IGNORE INTO entries(title,body,kind,day,dream_id,attachment_refs) SELECT title,body,'Achievement',?,id,attachment_refs FROM dreams WHERE id=?",
       [today(), id],
     );
   else await database.execute('DELETE FROM entries WHERE dream_id=?', [id]);
@@ -322,4 +358,16 @@ export async function photoPlaces() {
     longitude: number;
     total: number;
   }[];
+}
+
+export function updateBucketAttachments(
+  owner: 'dream' | 'list',
+  id: number,
+  items: Attachment[],
+) {
+  const query =
+    owner === 'dream'
+      ? 'UPDATE dreams SET attachment_refs=? WHERE id=?'
+      : 'UPDATE lists SET attachment_refs=? WHERE id=?';
+  return database.execute(query, [JSON.stringify(items), id]);
 }

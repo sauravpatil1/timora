@@ -1,11 +1,9 @@
 import React from 'react';
-import { Alert, Image, Share, StyleSheet, View } from 'react-native';
+import { Alert, Share, View } from 'react-native';
 import { Button, Card, Label, styles } from '../../../components/ui';
 import * as db from '../../../database/repository';
 import { useWorkspace } from '../../../navigation/workspace';
-const localStyles = StyleSheet.create({
-  cover: { width: '100%', height: 160, borderRadius: 16 },
-});
+import { AttachmentGallery } from '../../../components/attachments/AttachmentGallery';
 export function EntryCard({ item }: { item: db.Entry }) {
   const { openGallery: setGallery, openEditor, refresh } = useWorkspace();
   async function mutate(task: Promise<unknown>) {
@@ -18,16 +16,16 @@ export function EntryCard({ item }: { item: db.Entry }) {
   }
   return (
     <Card>
+      <AttachmentGallery
+        items={item.attachments}
+        fallback={item.coverUri}
+        openFallback={
+          item.photoDay ? () => setGallery({ day: item.photoDay }) : undefined
+        }
+      />
       <Label variant="caption">
         {[item.day, item.kind, item.place].filter(Boolean).join('  ·  ')}
       </Label>
-      {item.coverUri && (
-        <Image
-          source={{ uri: item.coverUri }}
-          accessibilityLabel="Photo memory cover"
-          style={localStyles.cover}
-        />
-      )}
       <Label variant="heading">{item.title}</Label>
       {item.photoDay && (
         <Button

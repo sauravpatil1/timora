@@ -1,3 +1,4 @@
+import { AttachmentEditor } from '../../components/attachments/AttachmentEditor';
 import React from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -29,6 +30,8 @@ export function Editor({
     setTargetKind,
     target,
     setTarget,
+    attachments,
+    setAttachments,
     dated,
     save,
   } = useEditor(kind, entry, saved);
@@ -82,6 +85,7 @@ export function Editor({
               <Field label="Place (optional)" value={place} change={setPlace} />
             </>
           )}
+          <AttachmentEditor items={attachments} change={setAttachments} />
           <View style={styles.row}>
             <Button primary label="Save" onPress={save} />
             <Button label="Cancel" onPress={close} />

@@ -5,7 +5,7 @@ import {
   type PhotoIdentifier,
 } from '@react-native-camera-roll/camera-roll';
 import * as db from '../../../database/repository';
-export async function requestAccess() {
+export async function requestAccess(includeLocation = true) {
   if (Platform.OS === 'ios') {
     const state = await iosRequestReadWriteGalleryPermission();
     return state === 'limited' || state === 'granted';
@@ -15,7 +15,7 @@ export async function requestAccess() {
   const permissions: Permission[] =
     api < 33 ? [P.READ_EXTERNAL_STORAGE] : [P.READ_MEDIA_IMAGES];
   if (api >= 34) permissions.push(P.READ_MEDIA_VISUAL_USER_SELECTED);
-  if (api >= 29) permissions.push(P.ACCESS_MEDIA_LOCATION);
+  if (includeLocation && api >= 29) permissions.push(P.ACCESS_MEDIA_LOCATION);
   const grants = await PermissionsAndroid.requestMultiple(permissions);
   return permissions.some(
     permission =>

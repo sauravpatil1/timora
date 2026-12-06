@@ -106,3 +106,38 @@ test('photo indexing resumes, preserves edits and only maps geotagged photos', a
   await db.indexPhotos([p]);
   expect(await db.entries('')).toHaveLength(0);
 });
+test('attachments retain local references, cover order, and completion history', async () => {
+  const photo = {
+    kind: 'photo',
+    uri: 'content://media/images/4',
+    name: 'Sky.jpg',
+  };
+  const document = {
+    kind: 'document',
+    uri: 'content://documents/9',
+    name: 'Itinerary.pdf',
+  };
+  const other = { kind: 'photo', uri: 'ph://another-photo', name: 'Coast.jpg' };
+  const files = [photo, document, other];
+  await db.createDream('Weekend getaway', '', files);
+  const dream = (await db.dreams()).find(d => d.title === 'Weekend getaway');
+  expect(dream.attachments).toEqual(files);
+  await db.complete(dream.id, true);
+  const entry = (await db.entries('Weekend getaway'))[0];
+  expect(entry.attachments).toEqual(files);
+  await db.saveEntry({ ...entry, attachments: [other, photo] }, entry.id);
+  expect((await db.entries('Weekend getaway'))[0].attachments).toEqual([
+    other,
+    photo,
+  ]);
+  await db.createList('Travel', '', 'Lifetime', '', files);
+  expect((await db.lists())[0].attachments).toEqual(files);
+  await db.updateBucketAttachments('list', (await db.lists())[0].id, [
+    document,
+  ]);
+  expect((await db.lists())[0].attachments).toEqual([document]);
+  await db.complete(dream.id, false);
+  expect((await db.dreams()).find(d => d.id === dream.id).attachments).toEqual(
+    files,
+  );
+});

@@ -1,3 +1,4 @@
+import { AttachmentGallery } from '../../components/attachments/AttachmentGallery';
 import React, { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { Button, Card, Field, Label, styles } from '../../components/ui';
@@ -5,8 +6,13 @@ import * as db from '../../database/repository';
 import { Checklist } from './components/Checklist';
 import { useWorkspace } from '../../navigation/workspace';
 import { useBucketList } from './hooks/useBucketList';
+import {
+  EditAttachments,
+  type AttachmentTarget,
+} from './components/EditAttachments';
 export function BucketListScreen() {
   const { revision, refresh, openEditor: create } = useWorkspace();
+  const [target, setTarget] = useState<AttachmentTarget>();
   const [checklist, showChecklist] = useState<db.Dream>();
   const {
     mode,
@@ -22,6 +28,17 @@ export function BucketListScreen() {
     list,
     visible,
   } = useBucketList(revision, refresh);
+  if (target)
+    return (
+      <EditAttachments
+        target={target}
+        close={() => setTarget(undefined)}
+        saved={() => {
+          setTarget(undefined);
+          refresh();
+        }}
+      />
+    );
   if (checklist)
     return (
       <Checklist dream={checklist} close={() => showChecklist(undefined)} />
@@ -37,6 +54,11 @@ export function BucketListScreen() {
           <Label variant="title">{list?.title ?? 'Bucket list'}</Label>
           {list ? (
             <>
+              <AttachmentGallery items={list.attachments} />
+              <Button
+                label="Edit attachments"
+                onPress={() => setTarget({ ...list, owner: 'list' })}
+              />
               <Label>{list.body}</Label>
               <Label variant="caption">
                 {list.target_kind} {list.target}
@@ -77,6 +99,7 @@ export function BucketListScreen() {
           {mode === 'Lists' && !list ? (
             lists.map(l => (
               <Card key={l.id}>
+                <AttachmentGallery items={l.attachments} />
                 <Label variant="heading">{l.title}</Label>
                 <Label>
                   {l.complete} of {l.total} completed
@@ -111,10 +134,15 @@ export function BucketListScreen() {
       }
       renderItem={({ item: d }) => (
         <Card>
+          <AttachmentGallery items={d.attachments} />
           <Label variant="caption">{d.category}</Label>
           <Label variant="heading">{d.title}</Label>
           {!!d.body && <Label>{d.body}</Label>}
           <View style={styles.row}>
+            <Button
+              label="Attachments"
+              onPress={() => setTarget({ ...d, owner: 'dream' })}
+            />
             <Button label="Checklist" onPress={() => showChecklist(d)} />
             <Button
               label={d.saved ? 'Unsave' : 'Save'}
