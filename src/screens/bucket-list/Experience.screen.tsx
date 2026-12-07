@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { Alert, Image, Modal, ScrollView, View } from 'react-native';
+import {
+  StyleSheet,
+  Alert,
+  Image,
+  Modal,
+  ScrollView,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Label, Masthead, palette, styles } from '../../components/ui';
 import { AttachmentGallery } from '../../components/attachments/AttachmentGallery';
@@ -55,7 +62,7 @@ export function ExperienceScreen({
             (dream.id === 1 ? (
               <Image
                 source={require('../../assets/art/sleeper.jpg')}
-                style={{ width: '100%', aspectRatio: 1.6, borderRadius: 4 }}
+                style={local.cover}
               />
             ) : (
               <JournalCover title={dream.title} />
@@ -70,7 +77,7 @@ export function ExperienceScreen({
                 label="Open achievement   →"
                 onPress={async () => {
                   try {
-                    const e = await db.linkedEntry('dream', dream.id);
+                    const e = await db.achievement(dream.id);
                     if (e) {
                       close();
                       openEntry(e);
@@ -117,3 +124,12 @@ export function ExperienceScreen({
     </Modal>
   );
 }
+
+const local = StyleSheet.create({
+  cover: {
+    width: '100%',
+    height: undefined,
+    aspectRatio: 1.6,
+    borderRadius: 4,
+  },
+});

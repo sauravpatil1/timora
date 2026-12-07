@@ -70,11 +70,13 @@ export function Button({
       ]}
     >
       <Text
-        style={{
-          fontFamily: sans,
-          color: primary ? palette.bg : palette.ink,
-          fontSize: 15,
-        }}
+        style={[
+          styles.buttonLabel,
+          {
+            fontFamily: sans,
+            color: primary ? palette.bg : palette.ink,
+          },
+        ]}
       >
         {label}
       </Text>
@@ -111,6 +113,7 @@ export function Field({
   );
 }
 export const styles = StyleSheet.create({
+  buttonLabel: { fontSize: 15 },
   title: {
     fontFamily: 'DMSerifDisplay-Regular',
     fontSize: 45,

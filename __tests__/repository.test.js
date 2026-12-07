@@ -100,7 +100,7 @@ test('photo indexing resumes, preserves edits and only maps geotagged photos', a
   expect(await db.entries('My trip')).toHaveLength(1);
   expect(await db.photoPage(0, p.day)).toHaveLength(2);
   expect(await db.photoPlaces()).toEqual([
-    { id: 'one', latitude: -33.9, longitude: 18.4, total: 1 },
+    { id: 'one', uri: p.uri, latitude: -33.9, longitude: 18.4, total: 1 },
   ]);
   await db.removeEntry(entry.id);
   await db.indexPhotos([p]);

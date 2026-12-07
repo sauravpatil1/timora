@@ -10,7 +10,13 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Label, styles, usePalette } from '../../components/ui';
+import {
+  Button,
+  Label,
+  Masthead,
+  styles,
+  usePalette,
+} from '../../components/ui';
 import * as db from '../../database/repository';
 import { useGallery } from './hooks/useGallery';
 import { useWorkspace } from '../../navigation/workspace';
@@ -39,6 +45,22 @@ export function Gallery({
     sync,
     next,
   } = useGallery(day, location, changed);
+  const [related, setRelated] = React.useState<db.Entry[]>([]);
+  React.useEffect(() => {
+    let live = true;
+    setRelated([]);
+    if (selected)
+      db.memoriesForPhoto(selected)
+        .then(rows => {
+          if (live) setRelated(rows);
+        })
+        .catch(() => {
+          if (live) report('Could not read linked memories.');
+        });
+    return () => {
+      live = false;
+    };
+  }, [selected, report]);
   return (
     <Modal onRequestClose={() => (selected ? select(undefined) : close())}>
       <SafeAreaView style={[styles.fill, { backgroundColor: p.bg }]}>
@@ -55,23 +77,13 @@ export function Gallery({
               }
             />
             <Label>{status}</Label>
-            {selected.day && (
+            {related.map(entry => (
               <Button
-                label="Read memory   →"
-                onPress={async () => {
-                  try {
-                    const entry = await db.linkedEntry(
-                      'photoDay',
-                      selected.day!,
-                    );
-                    if (entry) openEntry(entry);
-                    else report('No journal entry for this photo.');
-                  } catch {
-                    report('Could not read this memory.');
-                  }
-                }}
+                key={entry.id}
+                label={'Read memory · ' + entry.title}
+                onPress={() => openEntry(entry)}
               />
-            )}
+            ))}
             <Button label="Back to photos" onPress={() => select(undefined)} />
           </View>
         ) : (
@@ -81,14 +93,22 @@ export function Gallery({
             keyExtractor={photo => photo.id}
             contentContainerStyle={styles.page}
             ListHeaderComponent={
-              <View style={styles.page}>
-                <Label variant="title">
-                  {day || (location ? 'Photos here' : 'My photos')}
-                </Label>
-                <Label>
-                  Index accessible photos on this device. Saved photo locations
-                  appear in Places. Originals stay in your library.
-                </Label>
+              <View style={local.header}>
+                <Masthead
+                  title={day || (location ? 'Photos here' : 'My photos')}
+                  section={location ? 'Place album' : 'Photo library'}
+                />
+                {location && (
+                  <Label variant="caption">
+                    {location.latitude}°, {location.longitude}°
+                  </Label>
+                )}
+                {!location && !day && (
+                  <Label>
+                    Index accessible photos on this device. Saved photo
+                    locations appear in Places. Originals stay in your library.
+                  </Label>
+                )}
                 {!day && !location && (
                   <Button
                     primary
@@ -142,5 +162,6 @@ export function Gallery({
   );
 }
 const local = StyleSheet.create({
+  header: { gap: 12, marginBottom: 12 },
   tile: { width: '33.33%', aspectRatio: 1, padding: 2 },
 });

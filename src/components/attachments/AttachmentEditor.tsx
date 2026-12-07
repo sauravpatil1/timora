@@ -3,6 +3,8 @@ import {
   Alert,
   Image,
   Linking,
+  Modal,
+  ScrollView,
   Pressable,
   StyleSheet,
   View,
@@ -10,8 +12,9 @@ import {
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { requestAccess } from '../../screens/gallery/services/library';
 import type { Attachment } from '../../database/repository';
-import { Button, Label, styles } from '../ui';
+import { Masthead, palette, Button, Label, styles } from '../ui';
 import { pickDocuments, openDocument } from './documents';
+import { SafeAreaView } from 'react-native-safe-area-context';
 type Props = {
   items: Attachment[];
   change: React.Dispatch<React.SetStateAction<Attachment[]>>;
@@ -89,43 +92,53 @@ export function AttachmentEditor({ items, change }: Props) {
       </View>
       {busy && <Label>Opening library…</Label>}
       {page && (
-        <View style={local.section}>
-          {page.length === 0 && (
-            <Label>No accessible photos in your library.</Label>
-          )}
-          <View style={local.grid}>
-            {page.map(photo => {
-              const selected = items.some(f => f.uri === photo.uri);
-              return (
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: selected }}
-                  accessibilityLabel={photo.name}
-                  key={photo.uri}
-                  onPress={() =>
-                    selected
-                      ? change(prev => prev.filter(f => f.uri !== photo.uri))
-                      : append([photo])
-                  }
-                  style={local.tile}
-                >
-                  <Image style={local.thumb} source={{ uri: photo.uri }} />
-                  {selected && (
-                    <View style={local.badge}>
-                      <Label>✓</Label>
-                    </View>
-                  )}
-                </Pressable>
-              );
-            })}
-          </View>
-          <View style={styles.row}>
-            {next && (
-              <Button label="Next photos" onPress={() => browse(next)} />
-            )}
-            <Button label="Done choosing" onPress={() => setPage(undefined)} />
-          </View>
-        </View>
+        <Modal animationType="slide" onRequestClose={() => setPage(undefined)}>
+          <SafeAreaView style={[styles.fill, local.paper]}>
+            <ScrollView contentContainerStyle={styles.page}>
+              <Masthead title="Choose photos" section="Device library" />
+              {page.length === 0 && (
+                <Label>No accessible photos in your library.</Label>
+              )}
+              <View style={local.grid}>
+                {page.map(photo => {
+                  const selected = items.some(f => f.uri === photo.uri);
+                  return (
+                    <Pressable
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: selected }}
+                      accessibilityLabel={photo.name}
+                      key={photo.uri}
+                      onPress={() =>
+                        selected
+                          ? change(prev =>
+                              prev.filter(f => f.uri !== photo.uri),
+                            )
+                          : append([photo])
+                      }
+                      style={local.tile}
+                    >
+                      <Image style={local.thumb} source={{ uri: photo.uri }} />
+                      {selected && (
+                        <View style={local.badge}>
+                          <Label>✓</Label>
+                        </View>
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <View style={styles.row}>
+                {next && (
+                  <Button label="Next photos" onPress={() => browse(next)} />
+                )}
+                <Button
+                  label="Done choosing"
+                  onPress={() => setPage(undefined)}
+                />
+              </View>
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
       )}
       {items.map(file => (
         <View key={file.uri} style={local.section}>
@@ -172,9 +185,10 @@ const local = StyleSheet.create({
     position: 'absolute',
     bottom: 3,
     right: 3,
-    backgroundColor: '#B7A9E9',
+    backgroundColor: palette.soft,
     borderRadius: 10,
     paddingHorizontal: 4,
   },
-  strip: { height: 100, width: '100%', borderRadius: 12 },
+  paper: { backgroundColor: palette.bg },
+  strip: { height: 185, width: '100%', borderRadius: 12 },
 });

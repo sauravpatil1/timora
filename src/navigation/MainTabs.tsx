@@ -5,6 +5,8 @@ import {
   NavigationContainer,
   useNavigationContainerRef,
 } from '@react-navigation/native';
+import { EntryDetail } from '../screens/timeline/EntryDetail.screen';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TimelineScreen } from '../screens/timeline/Timeline.screen';
 import { MemoriesScreen } from '../screens/memories/Memories.screen';
 import { PlacesScreen } from '../screens/places/Places.screen';
@@ -30,7 +32,11 @@ function tabIcon(source: number) {
       <Image
         source={source}
         resizeMode="contain"
-        style={{ width: size, height: size, tintColor: color }}
+        style={{
+          width: Math.min(size, 22),
+          height: Math.min(size, 22),
+          tintColor: color,
+        }}
       />
     );
   };
@@ -42,12 +48,12 @@ const icons = {
   Places: tabIcon(require('../assets/icons/places.png')),
   'Bucket list': tabIcon(require('../assets/icons/bucketlist.png')),
 };
-import { EntryDetail } from '../screens/timeline/EntryDetail.screen';
 type Overlay =
-  | { type: 'detail'; entry: Entry }
+  | { type: 'detail'; saved?: boolean; entry: Entry }
   | { type: 'gallery'; filter: GalleryFilter }
   | { type: 'editor'; kind: FormKind; entry?: Entry };
 export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
+  const insets = useSafeAreaInsets();
   const p = usePalette(),
     navigation = useNavigationContainerRef<Routes>();
   const [overlay, setOverlay] = useState<Overlay>(),
@@ -75,7 +81,13 @@ export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
             headerShown: false,
             tabBarAccessibilityLabel: route.name,
             sceneStyle: { backgroundColor: p.bg },
-            tabBarStyle: { backgroundColor: p.soft, borderTopColor: p.rule },
+            tabBarLabelStyle: { fontSize: 12 },
+            tabBarStyle: {
+              height: 64 + insets.bottom,
+              paddingTop: 5,
+              backgroundColor: p.soft,
+              borderTopColor: p.rule,
+            },
             tabBarLabelPosition: 'below-icon',
             tabBarActiveTintColor: p.accent,
             tabBarInactiveTintColor: p.muted,
@@ -90,7 +102,7 @@ export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
         </Tab.Navigator>
       </NavigationContainer>
       {overlay?.type === 'detail' && (
-        <EntryDetail item={overlay.entry} close={close} />
+        <EntryDetail item={overlay.entry} saved={overlay.saved} close={close} />
       )}
       {overlay?.type === 'gallery' && (
         <Gallery {...overlay.filter} changed={refresh} close={close} />
@@ -107,7 +119,7 @@ export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
                 : 'Timeline',
             );
             refresh();
-            if (entry) setOverlay({ type: 'detail', entry });
+            if (entry) setOverlay({ type: 'detail', entry, saved: true });
             else close();
           }}
         />

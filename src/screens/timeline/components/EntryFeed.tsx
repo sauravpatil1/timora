@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlatList, View } from 'react-native';
+import { StyleSheet, FlatList, View } from 'react-native';
 import type { Entry } from '../../../database/repository';
 import {
   Button,
@@ -19,8 +19,6 @@ type Props = {
   search: (query: string) => void;
   emptyTitle: string;
   emptyHint: string;
-  header?: React.ReactNode;
-  filters?: React.ReactNode;
 };
 export function EntryFeed({
   title,
@@ -29,8 +27,6 @@ export function EntryFeed({
   search,
   emptyTitle,
   emptyHint,
-  header,
-  filters,
 }: Props) {
   const { openEditor, openGallery } = useWorkspace();
   const [searching, setSearching] = React.useState(false);
@@ -41,12 +37,8 @@ export function EntryFeed({
       keyboardShouldPersistTaps="handled"
       keyExtractor={entry => String(entry.id)}
       ListHeaderComponent={
-        <View style={{ gap: 12, marginBottom: 16 }}>
-          <Masthead
-            section={header ? 'Travel atlas' : 'Personal journal'}
-            title={title}
-          />
-          {header}
+        <View style={local.header}>
+          <Masthead section="Personal journal" title={title} />
           <View style={styles.row}>
             <Button
               label={searching ? 'Close search' : 'Search'}
@@ -55,14 +47,11 @@ export function EntryFeed({
                 setSearching(!searching);
               }}
             />
-            {!header && (
-              <Button label="Photo library" onPress={() => openGallery({})} />
-            )}
+            <Button label="Photo library" onPress={() => openGallery({})} />
           </View>
           {searching && (
             <Field label="Search your entries" value={query} change={search} />
           )}
-          {filters}
         </View>
       }
       ListEmptyComponent={
@@ -84,7 +73,7 @@ export function EntryFeed({
         return (
           <View>
             {first && (
-              <View style={{ paddingVertical: 12 }}>
+              <View style={local.month}>
                 <Label variant="caption">
                   {monthName(item.day).toUpperCase()}
                 </Label>
@@ -97,3 +86,8 @@ export function EntryFeed({
     />
   );
 }
+
+const local = StyleSheet.create({
+  header: { gap: 12, marginBottom: 16 },
+  month: { paddingVertical: 12 },
+});

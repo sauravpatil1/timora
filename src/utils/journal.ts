@@ -1,4 +1,4 @@
-import type { Attachment } from '../database/repository';
+import type { Attachment, Entry } from '../database/repository';
 export function coverOf(item: {
   attachments?: Attachment[];
   coverUri?: string;
@@ -10,4 +10,11 @@ export function monthName(day: string, short = false) {
     'en-US',
     short ? { month: 'short' } : { month: 'long', year: 'numeric' },
   );
+}
+
+export function photoCaption(entry: Entry) {
+  const total =
+    (entry.attachments?.filter(a => a.kind === 'photo').length ?? 0) +
+    (entry.indexedPhotos ?? 0);
+  return total ? `   /   ${total} ${total === 1 ? 'PHOTO' : 'PHOTOS'}` : '';
 }

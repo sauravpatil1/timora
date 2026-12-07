@@ -10,7 +10,7 @@ export function CreateScreen() {
     useNavigation<BottomTabNavigationProp<{ 'Bucket list': undefined }>>();
   return (
     <ScrollView contentContainerStyle={styles.page}>
-      <Masthead section="Field notes" title="Create" />
+      <Masthead section="New entry" title="Create" />
       <Label variant="heading">What are you keeping?</Label>
       {(
         [

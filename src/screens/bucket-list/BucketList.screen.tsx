@@ -1,6 +1,6 @@
 import { AttachmentGallery } from '../../components/attachments/AttachmentGallery';
 import React, { useState } from 'react';
-import { FlatList, View, Pressable, Image } from 'react-native';
+import { StyleSheet, FlatList, View, Pressable, Image } from 'react-native';
 import {
   Button,
   Card,
@@ -65,11 +65,42 @@ export function BucketListScreen() {
         data={mode === 'Lists' && !list ? [] : visible}
         keyExtractor={d => String(d.id)}
         ListHeaderComponent={
-          <View style={{ gap: 14 }}>
+          <View style={local.header}>
             <Masthead
-              section="Future chapters"
+              section="Experiences"
               title={list?.title ?? 'Bucket list'}
             />
+            {!list && mode === 'Discover' && lists[0] && (
+              <Pressable
+                accessibilityRole="button"
+                style={local.tile}
+                onPress={() => {
+                  select(lists[0].id);
+                  setAdding(false);
+                  search('');
+                }}
+              >
+                <Label variant="caption">MY LIST</Label>
+                <Label variant="heading">{lists[0].title} ›</Label>
+                <Label>
+                  {lists[0].complete} of {lists[0].total} experiences complete
+                </Label>
+                <View style={local.track}>
+                  <View
+                    style={[
+                      local.progress,
+                      {
+                        width: `${
+                          lists[0].total
+                            ? (100 * lists[0].complete) / lists[0].total
+                            : 0
+                        }%`,
+                      },
+                    ]}
+                  />
+                </View>
+              </Pressable>
+            )}
             {list ? (
               <>
                 <AttachmentGallery items={list.attachments} />
@@ -84,15 +115,16 @@ export function BucketListScreen() {
                 <Label>
                   {list.complete} of {list.total} completed
                 </Label>
-                <View style={{ height: 5, backgroundColor: palette.soft }}>
+                <View style={local.track}>
                   <View
-                    style={{
-                      height: 5,
-                      backgroundColor: palette.green,
-                      width: `${
-                        list.total ? (100 * list.complete) / list.total : 0
-                      }%`,
-                    }}
+                    style={[
+                      local.progress,
+                      {
+                        width: `${
+                          list.total ? (100 * list.complete) / list.total : 0
+                        }%`,
+                      },
+                    ]}
                   />
                 </View>
                 <Button
@@ -166,14 +198,14 @@ export function BucketListScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => showExperience(d.id)}
-              style={{ gap: 6 }}
+              style={local.tile}
             >
               {coverOf(d) ? (
                 <JournalCover uri={coverOf(d)} title={d.title} />
               ) : d.id === 1 ? (
                 <Image
                   source={require('../../assets/art/sleeper.jpg')}
-                  style={{ width: '100%', aspectRatio: 2, borderRadius: 4 }}
+                  style={local.cover}
                 />
               ) : null}
               <Label variant="caption">
@@ -199,3 +231,11 @@ export function BucketListScreen() {
     </>
   );
 }
+
+const local = StyleSheet.create({
+  progress: { height: 5, backgroundColor: palette.green },
+  header: { gap: 14 },
+  track: { height: 5, backgroundColor: palette.soft },
+  tile: { gap: 6 },
+  cover: { width: '100%', height: undefined, aspectRatio: 2, borderRadius: 4 },
+});

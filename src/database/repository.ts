@@ -24,6 +24,7 @@ export type Entry = WithAttachments & {
   place: string;
   photoDay?: string;
   coverUri?: string;
+  indexedPhotos?: number;
   favorite: number;
 };
 export type Dream = WithAttachments & {
@@ -148,7 +149,7 @@ export async function entries(query: string) {
   return unpack<Entry>(
     (
       await database.execute(
-        'SELECT entries.*,photo_days.day photoDay,(SELECT uri FROM photos WHERE photos.day=photo_days.day ORDER BY timestamp DESC,id LIMIT 1) coverUri FROM entries LEFT JOIN photo_days ON photo_days.entry_id=entries.id WHERE instr(lower(title || char(10) || body || char(10) || place || entries.day),lower(?))>0 ORDER BY entries.day DESC,id DESC',
+        'SELECT entries.*,photo_days.day photoDay,(SELECT COUNT(*) FROM photos WHERE photos.day=photo_days.day) indexedPhotos,(SELECT uri FROM photos WHERE photos.day=photo_days.day ORDER BY timestamp DESC,id LIMIT 1) coverUri FROM entries LEFT JOIN photo_days ON photo_days.entry_id=entries.id WHERE instr(lower(title || char(10) || body || char(10) || place || entries.day),lower(?))>0 ORDER BY entries.day DESC,id DESC',
         [query],
       )
     ).rows,
@@ -183,21 +184,28 @@ export async function saveEntry(
   );
   return Number(result.rows[0].id);
 }
-export async function linkedEntry(
-  by: 'id' | 'photoDay' | 'dream',
-  value: string | number,
-) {
-  const where = { id: 'e.id', dream: 'e.dream_id', photoDay: 'p.day' }[by];
+export async function achievement(dreamId: number) {
+  return unpack<Entry>(
+    (
+      await database.execute('SELECT * FROM entries WHERE dream_id=?', [
+        dreamId,
+      ])
+    ).rows,
+  )[0];
+}
+export async function memoriesForPhoto(photo: Photo) {
+  // A photo can belong to its indexed day and to multiple hand-picked stories.
   return unpack<Entry>(
     (
       await database.execute(
-        'SELECT e.*,p.day photoDay,(SELECT uri FROM photos WHERE day=p.day ORDER BY timestamp DESC,id LIMIT 1) coverUri FROM entries e LEFT JOIN photo_days p ON p.entry_id=e.id WHERE ' +
-          where +
-          '=?',
-        [value],
+        `SELECT e.*, p.day photoDay, ? coverUri
+    FROM entries e LEFT JOIN photo_days p ON p.entry_id=e.id
+    WHERE p.day=? OR EXISTS (SELECT 1 FROM json_each(e.attachment_refs) a WHERE json_extract(a.value,'$.uri')=?)
+    ORDER BY (p.day IS NULL) DESC,e.day DESC,e.id DESC`,
+        [photo.uri, photo.day, photo.uri],
       )
     ).rows,
-  )[0];
+  );
 }
 export const favorite = (id: number) =>
   database.execute('UPDATE entries SET favorite=1-favorite WHERE id=?', [id]);

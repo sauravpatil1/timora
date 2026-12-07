@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import {
+  StyleSheet,
+  FlatList,
+  Pressable,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { Button, Field, Label, Masthead, styles } from '../../components/ui';
 import { JournalCover } from '../../components/JournalCover';
 import { useWorkspace } from '../../navigation/workspace';
-import { coverOf, monthName } from '../../utils/journal';
+import { coverOf, monthName, photoCaption } from '../../utils/journal';
 import { useEntries } from '../timeline/hooks/useEntries';
+import { StoryAlbum } from '../../components/StoryAlbum';
 export function MemoriesScreen() {
   const { items, query, search } = useEntries(),
     { openEntry, openEditor } = useWorkspace();
@@ -14,23 +21,28 @@ export function MemoriesScreen() {
   const all = items.filter(i => !favorites || i.favorite),
     months = [...new Set(all.map(i => i.day.slice(0, 7)))],
     entries = all.filter(i => !album || i.day.startsWith(album));
+  const width = useWindowDimensions().width - 48;
+  if (album)
+    return (
+      <StoryAlbum
+        title={monthName(album + '-01').split(' ')[0] + ' on film'}
+        section={monthName(album + '-01')}
+        back="Memories"
+        close={() => setAlbum('')}
+        entries={entries}
+      />
+    );
   return (
     <FlatList
       contentContainerStyle={styles.page}
       data={entries}
       numColumns={2}
-      columnWrapperStyle={{ gap: 12 }}
+      columnWrapperStyle={local.columns}
       keyExtractor={i => String(i.id)}
       ListHeaderComponent={
-        <View style={{ gap: 16 }}>
-          <Masthead
-            title={album ? monthName(album + '-01') : 'Memories'}
-            section="Photo archive"
-          />
+        <View style={local.header}>
+          <Masthead title="Memories" section="Photo collections" />
           <View style={styles.row}>
-            {album && (
-              <Button label="‹  All albums" onPress={() => setAlbum('')} />
-            )}
             <Button
               primary={favorites}
               label="Favourites"
@@ -59,17 +71,19 @@ export function MemoriesScreen() {
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => setAlbum(m)}
-                    style={{ width: 280, marginRight: 12, gap: 6 }}
+                    style={[local.album, { width }]}
                   >
                     <JournalCover
-                      title={m}
+                      ratio={1.47}
+                      title={monthName(group[0].day)}
                       uri={coverOf(group.find(i => coverOf(i)) ?? group[0])}
                     />
-                    <Label variant="caption">
-                      MONTHLY ALBUM / {group.length} ENTRIES
-                    </Label>
                     <Label variant="heading">
                       {monthName(group[0].day).split(' ')[0]} on film
+                    </Label>
+                    <Label variant="caption">
+                      {monthName(group[0].day).toUpperCase()} / {group.length}{' '}
+                      STORIES
                     </Label>
                   </Pressable>
                 );
@@ -100,13 +114,23 @@ export function MemoriesScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => openEntry(item)}
-          style={{ width: '48%', gap: 5 }}
+          style={local.tile}
         >
           <JournalCover uri={coverOf(item)} title={item.title} ratio={1.3} />
-          <Label variant="caption">{item.day}</Label>
           <Label variant="heading">{item.title}</Label>
+          <Label variant="caption">
+            {item.day}
+            {photoCaption(item)}
+          </Label>
         </Pressable>
       )}
     />
   );
 }
+
+const local = StyleSheet.create({
+  album: { marginRight: 12, gap: 6 },
+  columns: { gap: 12 },
+  header: { gap: 16 },
+  tile: { width: '48%', gap: 5 },
+});

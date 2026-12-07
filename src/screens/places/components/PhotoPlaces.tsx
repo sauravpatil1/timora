@@ -39,7 +39,7 @@ export function PhotoPlaces({
   }, [revision]);
   const current = places[index];
   return (
-    <View style={{ gap: 12 }}>
+    <View style={local.header}>
       <Label variant="caption">PHOTO ATLAS / {places.length} LOCATIONS</Label>
       {current && (enabled || Platform.OS === 'ios') ? (
         <MapView
@@ -68,7 +68,7 @@ export function PhotoPlaces({
           <Image
             source={require('../../../assets/art/atlas.png')}
             resizeMode="stretch"
-            style={{ width: '100%', height: '100%' }}
+            style={local.baseMap}
           />
           {places.map((pt, i) => (
             <Pressable
@@ -78,10 +78,10 @@ export function PhotoPlaces({
               onPress={() => open(pt)}
               style={[
                 local.atlasPin,
+                i === index && local.front,
                 {
                   left: `${(180 + pt.longitude) / 3.6}%`,
                   top: `${(90 - pt.latitude) / 1.8}%`,
-                  zIndex: i === index ? 1 : 0,
                 },
               ]}
             >
@@ -124,6 +124,9 @@ export function PhotoPlaces({
   );
 }
 const local = StyleSheet.create({
+  front: { zIndex: 1 },
+  header: { gap: 12 },
+  baseMap: { width: '100%', height: '100%' },
   atlas: {
     width: '100%',
     aspectRatio: 2,

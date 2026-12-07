@@ -4,7 +4,7 @@ import type { Entry } from '../../../database/repository';
 import { useWorkspace } from '../../../navigation/workspace';
 import { JournalCover } from '../../../components/JournalCover';
 import { Label, palette, styles } from '../../../components/ui';
-import { coverOf, monthName } from '../../../utils/journal';
+import { coverOf, monthName, photoCaption } from '../../../utils/journal';
 export function EntryCard({
   item,
   hero = false,
@@ -40,7 +40,10 @@ export function EntryCard({
           </View>
         )}
         <View style={styles.fill}>
-          <Label variant="caption">{item.kind.toUpperCase()}</Label>
+          <Label variant="caption">
+            {item.kind.toUpperCase()}
+            {photoCaption(item)}
+          </Label>
           <Label variant="heading">{item.title}</Label>
           {!!item.place && <Label variant="caption">{item.place}</Label>}
         </View>

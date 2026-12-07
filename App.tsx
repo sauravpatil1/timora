@@ -17,9 +17,7 @@ function AppContent({
       edges={['top', 'left', 'right']}
       style={[styles.fill, { backgroundColor: palette.bg }]}
     >
-      <StatusBar
-        barStyle={palette.bg === '#14131A' ? 'light-content' : 'dark-content'}
-      />
+      <StatusBar barStyle="dark-content" />
       {bootstrap.stage === 'Ready' ? (
         <MainTabs nativeMapEnabled={nativeMapEnabled} />
       ) : (
