@@ -8,7 +8,13 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Label, Masthead, palette, styles } from '../../components/ui';
+import {
+  Button,
+  Label,
+  Masthead,
+  usePalette,
+  useStyles,
+} from '../../components/ui';
 import { AttachmentGallery } from '../../components/attachments/AttachmentGallery';
 import { JournalCover } from '../../components/JournalCover';
 import { coverOf } from '../../utils/journal';
@@ -23,6 +29,8 @@ export function ExperienceScreen({
   dream: db.Dream;
   close: () => void;
 }) {
+  const styles = useStyles();
+  const palette = usePalette();
   const [panel, setPanel] = useState<
     'details' | 'checklist' | 'attachments' | 'lived'
   >('details');

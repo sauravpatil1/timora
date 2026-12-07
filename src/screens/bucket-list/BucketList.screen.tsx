@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../theme/ThemeProvider';
+import type { Tokens } from '../../theme/themes';
 import { AttachmentGallery } from '../../components/attachments/AttachmentGallery';
 import React, { useState } from 'react';
 import { StyleSheet, FlatList, View, Pressable, Image } from 'react-native';
@@ -7,8 +9,7 @@ import {
   Field,
   Label,
   Masthead,
-  palette,
-  styles,
+  useStyles,
 } from '../../components/ui';
 import * as db from '../../database/repository';
 import { ExperienceScreen } from './Experience.screen';
@@ -21,6 +22,8 @@ import {
   type AttachmentTarget,
 } from './components/EditAttachments';
 export function BucketListScreen() {
+  const styles = useStyles();
+  const local = useThemedStyles(makeLocal);
   const { revision, refresh, openEditor: create } = useWorkspace();
   const [target, setTarget] = useState<AttachmentTarget>();
   const [experience, showExperience] = useState<number>();
@@ -67,6 +70,7 @@ export function BucketListScreen() {
         ListHeaderComponent={
           <View style={local.header}>
             <Masthead
+              settings
               section="Experiences"
               title={list?.title ?? 'Bucket list'}
             />
@@ -232,10 +236,16 @@ export function BucketListScreen() {
   );
 }
 
-const local = StyleSheet.create({
-  progress: { height: 5, backgroundColor: palette.green },
-  header: { gap: 14 },
-  track: { height: 5, backgroundColor: palette.soft },
-  tile: { gap: 6 },
-  cover: { width: '100%', height: undefined, aspectRatio: 2, borderRadius: 4 },
-});
+const makeLocal = ({ palette, size }: Tokens) =>
+  StyleSheet.create({
+    progress: { height: 5, backgroundColor: palette.green },
+    header: { gap: size(14) },
+    track: { height: 5, backgroundColor: palette.soft },
+    tile: { gap: size(6) },
+    cover: {
+      width: '100%',
+      height: undefined,
+      aspectRatio: 2,
+      borderRadius: 4,
+    },
+  });

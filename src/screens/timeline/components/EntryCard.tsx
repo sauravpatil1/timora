@@ -1,9 +1,11 @@
+import { useThemedStyles } from '../../../theme/ThemeProvider';
+import type { Tokens } from '../../../theme/themes';
 import React from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import type { Entry } from '../../../database/repository';
 import { useWorkspace } from '../../../navigation/workspace';
 import { JournalCover } from '../../../components/JournalCover';
-import { Label, palette, styles } from '../../../components/ui';
+import { Label, useStyles } from '../../../components/ui';
 import { coverOf, monthName, photoCaption } from '../../../utils/journal';
 export function EntryCard({
   item,
@@ -12,6 +14,8 @@ export function EntryCard({
   item: Entry;
   hero?: boolean;
 }) {
+  const styles = useStyles();
+  const local = useThemedStyles(makeLocal);
   const { openEntry } = useWorkspace();
   return (
     <Pressable
@@ -51,19 +55,20 @@ export function EntryCard({
     </Pressable>
   );
 }
-const local = StyleSheet.create({
-  row: { flexDirection: 'row' },
-  date: { width: 43 },
-  spine: { width: 16, borderLeftWidth: 1, borderColor: palette.rule },
-  dot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-    backgroundColor: palette.accent,
-    marginLeft: -5,
-    marginTop: 9,
-  },
-  content: { gap: 9, flex: 1, paddingBottom: 40 },
-  compact: { flexDirection: 'row' },
-  thumb: { width: 76 },
-});
+const makeLocal = ({ palette, size }: Tokens) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row' },
+    date: { width: size(43) },
+    spine: { width: size(16), borderLeftWidth: 1, borderColor: palette.rule },
+    dot: {
+      width: size(9),
+      height: size(9),
+      borderRadius: 5,
+      backgroundColor: palette.accent,
+      marginLeft: -5,
+      marginTop: 9,
+    },
+    content: { gap: size(9), flex: 1, paddingBottom: size(40) },
+    compact: { flexDirection: 'row' },
+    thumb: { width: size(76) },
+  });

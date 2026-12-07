@@ -1,16 +1,17 @@
 import React from 'react';
 import { ScrollView, Pressable, View } from 'react-native';
-import { Button, Label, Masthead, styles } from '../../components/ui';
+import { Button, Label, Masthead, useStyles } from '../../components/ui';
 import { useWorkspace } from '../../navigation/workspace';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 export function CreateScreen() {
+  const styles = useStyles();
   const { openEditor, openGallery } = useWorkspace();
   const nav =
     useNavigation<BottomTabNavigationProp<{ 'Bucket list': undefined }>>();
   return (
     <ScrollView contentContainerStyle={styles.page}>
-      <Masthead section="New entry" title="Create" />
+      <Masthead settings section="New entry" title="Create" />
       <Label variant="heading">What are you keeping?</Label>
       {(
         [

@@ -6,13 +6,14 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { Button, Field, Label, Masthead, styles } from '../../components/ui';
+import { Button, Field, Label, Masthead, useStyles } from '../../components/ui';
 import { JournalCover } from '../../components/JournalCover';
 import { useWorkspace } from '../../navigation/workspace';
 import { coverOf, monthName, photoCaption } from '../../utils/journal';
 import { useEntries } from '../timeline/hooks/useEntries';
 import { StoryAlbum } from '../../components/StoryAlbum';
 export function MemoriesScreen() {
+  const styles = useStyles();
   const { items, query, search } = useEntries(),
     { openEntry, openEditor } = useWorkspace();
   const [album, setAlbum] = useState(''),
@@ -21,7 +22,7 @@ export function MemoriesScreen() {
   const all = items.filter(i => !favorites || i.favorite),
     months = [...new Set(all.map(i => i.day.slice(0, 7)))],
     entries = all.filter(i => !album || i.day.startsWith(album));
-  const width = useWindowDimensions().width - 48;
+  const width = useWindowDimensions().width - 2 * styles.page.paddingHorizontal;
   if (album)
     return (
       <StoryAlbum
@@ -41,7 +42,7 @@ export function MemoriesScreen() {
       keyExtractor={i => String(i.id)}
       ListHeaderComponent={
         <View style={local.header}>
-          <Masthead title="Memories" section="Photo collections" />
+          <Masthead settings title="Memories" section="Photo collections" />
           <View style={styles.row}>
             <Button
               primary={favorites}

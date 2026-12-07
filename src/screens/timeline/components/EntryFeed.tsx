@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../../theme/ThemeProvider';
+import type { Tokens } from '../../../theme/themes';
 import React from 'react';
 import { StyleSheet, FlatList, View } from 'react-native';
 import type { Entry } from '../../../database/repository';
@@ -6,8 +8,8 @@ import {
   Card,
   Field,
   Label,
-  styles,
   Masthead,
+  useStyles,
 } from '../../../components/ui';
 import { useWorkspace } from '../../../navigation/workspace';
 import { EntryCard } from './EntryCard';
@@ -28,6 +30,8 @@ export function EntryFeed({
   emptyTitle,
   emptyHint,
 }: Props) {
+  const styles = useStyles();
+  const local = useThemedStyles(makeLocal);
   const { openEditor, openGallery } = useWorkspace();
   const [searching, setSearching] = React.useState(false);
   return (
@@ -38,7 +42,7 @@ export function EntryFeed({
       keyExtractor={entry => String(entry.id)}
       ListHeaderComponent={
         <View style={local.header}>
-          <Masthead section="Personal journal" title={title} />
+          <Masthead settings section="Personal journal" title={title} />
           <View style={styles.row}>
             <Button
               label={searching ? 'Close search' : 'Search'}
@@ -87,8 +91,9 @@ export function EntryFeed({
   );
 }
 
-const local = StyleSheet.create({
-  list: { gap: 0 },
-  header: { gap: 12, marginBottom: 32 },
-  month: { paddingVertical: 12 },
-});
+const makeLocal = ({ size }: Tokens) =>
+  StyleSheet.create({
+    list: { gap: 0 },
+    header: { gap: size(12), marginBottom: size(32) },
+    month: { paddingVertical: size(12) },
+  });

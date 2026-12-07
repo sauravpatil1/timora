@@ -3,6 +3,7 @@ import type { Entry, PhotoLocation } from '../database/repository';
 import type { FormKind } from '../screens/editor/hooks/useEditor';
 export type GalleryFilter = { day?: string; location?: PhotoLocation };
 type Workspace = {
+  openSettings: () => void;
   revision: number;
   refresh: () => void;
   nativeMapEnabled: boolean;

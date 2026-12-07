@@ -1,6 +1,12 @@
 import React from 'react';
 import { Alert, Share, View, ScrollView, Modal } from 'react-native';
-import { Button, Label, styles, Rule, palette } from '../../components/ui';
+import {
+  Button,
+  Label,
+  Rule,
+  usePalette,
+  useStyles,
+} from '../../components/ui';
 import * as db from '../../database/repository';
 import { useWorkspace } from '../../navigation/workspace';
 import { AttachmentGallery } from '../../components/attachments/AttachmentGallery';
@@ -14,6 +20,8 @@ export function EntryDetail({
   close: () => void;
   saved?: boolean;
 }) {
+  const styles = useStyles();
+  const palette = usePalette();
   const [liked, setLiked] = React.useState(!!item.favorite);
   const { openGallery: setGallery, openEditor, refresh } = useWorkspace();
   async function mutate(task: Promise<unknown>, after: () => void) {

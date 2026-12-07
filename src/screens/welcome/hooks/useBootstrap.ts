@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import * as db from '../../../database/repository';
+import type { ThemeName } from '../../../theme/themes';
 export function useBootstrap() {
+  const [initialTheme, setInitialTheme] = useState<ThemeName>('Apricot');
   const [stage, setStage] = useState<'Loading' | 'Ready' | 'Welcome' | 'Error'>(
     'Loading',
   );
@@ -8,6 +10,7 @@ export function useBootstrap() {
     setStage('Loading');
     try {
       await db.initialize();
+      setInitialTheme(await db.loadTheme());
       setStage((await db.onboarded()) ? 'Ready' : 'Welcome');
     } catch {
       setStage('Error');
@@ -24,5 +27,5 @@ export function useBootstrap() {
       setStage('Error');
     }
   }
-  return { stage, start, finish };
+  return { stage, start, finish, initialTheme };
 }

@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../theme/ThemeProvider';
+import type { Tokens } from '../../theme/themes';
 // Android street-map fallback for builds without a Google Maps SDK key.
 import React, { useState } from 'react';
 import {
@@ -11,7 +13,7 @@ import {
 } from 'react-native';
 import { project, unproject } from '../../utils/coordinates';
 import { PinPrint, type MapProps } from './PinPrint';
-import { palette } from '../ui';
+
 export function StreetMap({
   center,
   zoom: initialZoom = 13,
@@ -19,6 +21,7 @@ export function StreetMap({
   onPin,
   onPick,
 }: MapProps) {
+  const local = useThemedStyles(makeLocal);
   const [focus, move] = useState(() => project(center)),
     [zoom, setZoom] = useState(initialZoom),
     [drag, setDrag] = useState({ x: 0, y: 0 }),
@@ -139,27 +142,28 @@ export function StreetMap({
     </View>
   );
 }
-const local = StyleSheet.create({
-  frame: { flex: 1, overflow: 'hidden', backgroundColor: palette.soft },
-  tile: { width: 256, height: 256, position: 'absolute' },
-  marker: { position: 'absolute', width: 128, alignItems: 'center' },
-  controls: { position: 'absolute', top: 10, right: 10 },
-  control: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: palette.bg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: palette.rule,
-  },
-  symbol: { fontSize: 22, color: palette.ink },
-  credit: {
-    position: 'absolute',
-    bottom: 1,
-    right: 1,
-    fontSize: 10,
-    backgroundColor: palette.bg,
-    color: palette.ink,
-  },
-});
+const makeLocal = ({ palette, size }: Tokens) =>
+  StyleSheet.create({
+    frame: { flex: 1, overflow: 'hidden', backgroundColor: palette.soft },
+    tile: { width: 256, height: 256, position: 'absolute' },
+    marker: { position: 'absolute', width: 128, alignItems: 'center' },
+    controls: { position: 'absolute', top: 10, right: 10 },
+    control: {
+      width: 40,
+      height: 40,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: palette.bg,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: palette.rule,
+    },
+    symbol: { fontSize: size(22), color: palette.ink },
+    credit: {
+      position: 'absolute',
+      bottom: 1,
+      right: 1,
+      fontSize: size(10),
+      backgroundColor: palette.bg,
+      color: palette.ink,
+    },
+  });

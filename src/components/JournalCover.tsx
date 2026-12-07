@@ -1,6 +1,8 @@
+import { useThemedStyles } from '../theme/ThemeProvider';
+import type { Tokens } from '../theme/themes';
 import React, { useState } from 'react';
 import { Image, StyleSheet, View, Text } from 'react-native';
-import { palette } from './ui';
+
 export function JournalCover({
   uri,
   title,
@@ -10,6 +12,7 @@ export function JournalCover({
   title: string;
   ratio?: number;
 }) {
+  const local = useThemedStyles(makeLocal);
   const [failed, fail] = useState<string>();
   return (
     <View style={[local.frame, { aspectRatio: ratio }]}>
@@ -32,27 +35,28 @@ export function JournalCover({
     </View>
   );
 }
-const local = StyleSheet.create({
-  frame: {
-    width: '100%',
-    backgroundColor: palette.soft,
-    borderRadius: 4,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lines: {
-    position: 'absolute',
-    left: 8,
-    top: 8,
-    right: 8,
-    bottom: 8,
-    borderColor: palette.rule,
-    borderWidth: 1,
-  },
-  initial: {
-    fontFamily: 'DMSerifDisplay-Regular',
-    fontSize: 36,
-    color: palette.green,
-  },
-});
+const makeLocal = ({ palette, size }: Tokens) =>
+  StyleSheet.create({
+    frame: {
+      width: '100%',
+      backgroundColor: palette.soft,
+      borderRadius: 4,
+      overflow: 'hidden',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    lines: {
+      position: 'absolute',
+      left: 8,
+      top: 8,
+      right: 8,
+      bottom: 8,
+      borderColor: palette.rule,
+      borderWidth: 1,
+    },
+    initial: {
+      fontFamily: 'DMSerifDisplay-Regular',
+      fontSize: size(36),
+      color: palette.green,
+    },
+  });

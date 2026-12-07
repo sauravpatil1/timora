@@ -6,8 +6,8 @@ import {
   Button,
   Field,
   Label,
-  styles,
   usePalette,
+  useStyles,
 } from '../../../components/ui';
 export function Checklist({
   dream,
@@ -16,6 +16,7 @@ export function Checklist({
   dream: db.Dream;
   close: () => void;
 }) {
+  const styles = useStyles();
   const [rows, setRows] = useState<db.Step[]>([]),
     [title, setTitle] = useState(''),
     [revision, setRevision] = useState(0);

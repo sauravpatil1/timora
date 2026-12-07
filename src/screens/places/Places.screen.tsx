@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../theme/ThemeProvider';
+import type { Tokens } from '../../theme/themes';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -10,14 +12,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useWorkspace } from '../../navigation/workspace';
-import {
-  Button,
-  Field,
-  Label,
-  Masthead,
-  palette,
-  styles,
-} from '../../components/ui';
+import { Button, Field, Label, Masthead, useStyles } from '../../components/ui';
 import { JournalMap } from '../../components/map/JournalMap';
 import { placesViewport } from '../../utils/coordinates';
 import { type PlacePin } from '../../components/map/PinPrint';
@@ -69,6 +64,8 @@ function buildPlaces(entries: Entry[], photos: PhotoPlace[]) {
   return [...groups.values()];
 }
 export function PlacesScreen() {
+  const styles = useStyles();
+  const local = useThemedStyles(makeLocal);
   const { items } = useEntries(),
     { revision, openGallery, openEditor } = useWorkspace();
   const [photos, setPhotos] = useState<PhotoPlace[]>([]),
@@ -137,7 +134,7 @@ export function PlacesScreen() {
         contentContainerStyle={styles.page}
       >
         <Button label="‹  Places map" onPress={() => setBrowse(false)} />
-        <Masthead title="Place albums" section="Location index" />
+        <Masthead settings title="Place albums" section="Location index" />
         <Field label="Find a place" value={query} change={search} />
         {groups
           .filter(g => g.label.toLowerCase().includes(query.toLowerCase()))
@@ -174,7 +171,7 @@ export function PlacesScreen() {
   return (
     <ScrollView scrollEnabled={!mapTouch} contentContainerStyle={local.page}>
       <View style={local.header}>
-        <Masthead title="Places" section="Location index" />
+        <Masthead settings title="Places" section="Location index" />
       </View>
       <View
         style={[local.map, { height: mapHeight }]}
@@ -222,12 +219,17 @@ export function PlacesScreen() {
     </ScrollView>
   );
 }
-const local = StyleSheet.create({
-  page: { paddingBottom: 20 },
-  header: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 16 },
-  map: { backgroundColor: palette.soft, overflow: 'hidden' },
-  summary: { padding: 24, gap: 12 },
-  row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  thumb: { width: 72 },
-  actions: { gap: 8, padding: 16 },
-});
+const makeLocal = ({ palette, size }: Tokens) =>
+  StyleSheet.create({
+    page: { paddingBottom: size(20) },
+    header: {
+      paddingHorizontal: size(24),
+      paddingTop: size(24),
+      paddingBottom: size(16),
+    },
+    map: { backgroundColor: palette.soft, overflow: 'hidden' },
+    summary: { padding: size(24), gap: size(12) },
+    row: { flexDirection: 'row', gap: size(12), alignItems: 'center' },
+    thumb: { width: size(72) },
+    actions: { gap: size(8), padding: size(16) },
+  });

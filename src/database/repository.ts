@@ -1,3 +1,4 @@
+import { isTheme, type ThemeName } from '../theme/themes';
 import { open } from '@op-engineering/op-sqlite';
 import { validPoint } from '../utils/coordinates';
 import catalogue from '../features/catalogue.json';
@@ -438,4 +439,17 @@ export function updateBucketAttachments(
       ? 'UPDATE dreams SET attachment_refs=? WHERE id=?'
       : 'UPDATE lists SET attachment_refs=? WHERE id=?';
   return database.execute(query, [JSON.stringify(items), id]);
+}
+
+export async function loadTheme() {
+  const row = (
+    await database.execute("SELECT value FROM preferences WHERE key='theme'")
+  ).rows[0];
+  return isTheme(row?.value) ? row.value : 'Apricot';
+}
+export function saveTheme(theme: ThemeName) {
+  return database.execute(
+    "INSERT OR REPLACE INTO preferences(key,value) VALUES('theme',?)",
+    [theme],
+  );
 }

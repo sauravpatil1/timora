@@ -18,6 +18,8 @@ import { Gallery } from '../screens/gallery/Gallery.screen';
 import { usePalette } from '../components/ui';
 import type { Entry } from '../database/repository';
 import { WorkspaceContext, type GalleryFilter } from './workspace';
+import { SettingsScreen } from '../screens/settings/Settings.screen';
+import { useAppearance } from '../theme/ThemeProvider';
 type Routes = {
   Timeline: undefined;
   Memories: undefined;
@@ -28,13 +30,14 @@ type Routes = {
 const Tab = createBottomTabNavigator<Routes>();
 function tabIcon(source: number) {
   return function TabIcon({ color, size }: { color: string; size: number }) {
+    const { size: scale } = useAppearance();
     return (
       <Image
         source={source}
         resizeMode="contain"
         style={{
-          width: Math.min(size, 22),
-          height: Math.min(size, 22),
+          width: Math.min(size, scale(22)),
+          height: Math.min(size, scale(22)),
           tintColor: color,
         }}
       />
@@ -49,10 +52,12 @@ const icons = {
   'Bucket list': tabIcon(require('../assets/icons/bucketlist.png')),
 };
 type Overlay =
+  | { type: 'settings' }
   | { type: 'detail'; saved?: boolean; entry: Entry }
   | { type: 'gallery'; filter: GalleryFilter }
   | { type: 'editor'; kind: FormKind; entry?: Entry };
 export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
+  const { size } = useAppearance();
   const insets = useSafeAreaInsets();
   const p = usePalette(),
     navigation = useNavigationContainerRef<Routes>();
@@ -65,6 +70,7 @@ export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
   return (
     <WorkspaceContext.Provider
       value={{
+        openSettings: () => setOverlay({ type: 'settings' }),
         revision,
         refresh,
         nativeMapEnabled,
@@ -81,9 +87,9 @@ export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
             headerShown: false,
             tabBarAccessibilityLabel: route.name,
             sceneStyle: { backgroundColor: p.bg },
-            tabBarLabelStyle: { fontSize: 12 },
+            tabBarLabelStyle: { fontSize: size(12) },
             tabBarStyle: {
-              height: 64 + insets.bottom,
+              height: size(64) + insets.bottom,
               paddingTop: 5,
               backgroundColor: p.soft,
               borderTopColor: p.rule,
@@ -101,6 +107,7 @@ export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
           <Tab.Screen name="Bucket list" component={BucketListScreen} />
         </Tab.Navigator>
       </NavigationContainer>
+      {overlay?.type === 'settings' && <SettingsScreen close={close} />}
       {overlay?.type === 'detail' && (
         <EntryDetail item={overlay.entry} saved={overlay.saved} close={close} />
       )}

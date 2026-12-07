@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../theme/ThemeProvider';
+import type { Tokens } from '../../theme/themes';
 import React, { useRef, useState } from 'react';
 import {
   Alert,
@@ -12,7 +14,7 @@ import {
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { requestAccess } from '../../screens/gallery/services/library';
 import type { Attachment } from '../../database/repository';
-import { Masthead, palette, Button, Label, styles } from '../ui';
+import { Masthead, Button, Label, useStyles } from '../ui';
 import { pickDocuments, openDocument } from './documents';
 import { SafeAreaView } from 'react-native-safe-area-context';
 type Props = {
@@ -20,6 +22,8 @@ type Props = {
   change: React.Dispatch<React.SetStateAction<Attachment[]>>;
 };
 export function AttachmentEditor({ items, change }: Props) {
+  const styles = useStyles();
+  const local = useThemedStyles(makeLocal);
   const [page, setPage] = useState<Attachment[]>(),
     [next, setNext] = useState<string>(),
     [busy, setBusy] = useState(false);
@@ -176,19 +180,20 @@ export function AttachmentEditor({ items, change }: Props) {
     </View>
   );
 }
-const local = StyleSheet.create({
-  section: { gap: 8 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 3 },
-  tile: { width: '24%', aspectRatio: 1 },
-  thumb: { width: '100%', height: '100%', borderRadius: 8 },
-  badge: {
-    position: 'absolute',
-    bottom: 3,
-    right: 3,
-    backgroundColor: palette.soft,
-    borderRadius: 10,
-    paddingHorizontal: 4,
-  },
-  paper: { backgroundColor: palette.bg },
-  strip: { height: 185, width: '100%', borderRadius: 12 },
-});
+const makeLocal = ({ palette, size }: Tokens) =>
+  StyleSheet.create({
+    section: { gap: size(8) },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 3 },
+    tile: { width: '24%', aspectRatio: 1 },
+    thumb: { width: '100%', height: '100%', borderRadius: 8 },
+    badge: {
+      position: 'absolute',
+      bottom: 3,
+      right: 3,
+      backgroundColor: palette.soft,
+      borderRadius: 10,
+      paddingHorizontal: 4,
+    },
+    paper: { backgroundColor: palette.bg },
+    strip: { height: size(185), width: '100%', borderRadius: 12 },
+  });

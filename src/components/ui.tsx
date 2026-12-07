@@ -7,19 +7,48 @@ import {
   TextInput,
   Platform,
 } from 'react-native';
-export const palette = {
-  bg: '#F7F3E8',
-  surface: '#FBF8EF',
-  ink: '#23362E',
-  muted: '#556557',
-  accent: '#A34427',
-  green: '#385847',
-  soft: '#E8E3D3',
-  rule: '#CECDBD',
-};
+import { useAppearance, useThemedStyles } from '../theme/ThemeProvider';
+import type { Tokens } from '../theme/themes';
+import { useWorkspace } from '../navigation/workspace';
 export function usePalette() {
-  return palette;
+  return useAppearance().palette;
 }
+export function useStyles() {
+  return useThemedStyles(makeStyles);
+}
+function SettingsButton() {
+  const { openSettings } = useWorkspace(),
+    { palette, size } = useAppearance();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Settings"
+      hitSlop={4}
+      onPress={openSettings}
+      style={chrome.gear}
+    >
+      <Text
+        allowFontScaling={false}
+        style={{ color: palette.ink, fontSize: size(25) }}
+      >
+        ⚙︎
+      </Text>
+    </Pressable>
+  );
+}
+const chrome = StyleSheet.create({
+  gear: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+});
 const sans = Platform.OS === 'ios' ? 'DM Sans' : 'DMSans';
 export function Label({
   children,
@@ -28,21 +57,29 @@ export function Label({
   children: React.ReactNode;
   variant?: 'title' | 'body' | 'caption' | 'heading';
 }) {
+  const styles = useStyles();
   return <Text style={styles[variant]}>{children}</Text>;
 }
 export function Rule() {
+  const styles = useStyles();
   return <View style={styles.rule} />;
 }
 export function Masthead({
   section,
   title,
+  settings = false,
 }: {
+  settings?: boolean;
   section: string;
   title: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.header}>
-      <Label variant="caption">TIMORY / {section.toUpperCase()}</Label>
+      <View style={chrome.top}>
+        <Label variant="caption">TIMORY / {section.toUpperCase()}</Label>
+        {settings && <SettingsButton />}
+      </View>
       <Label variant="title">{title}</Label>
       <Rule />
     </View>
@@ -57,6 +94,8 @@ export function Button({
   onPress: () => void;
   primary?: boolean;
 }) {
+  const styles = useStyles();
+  const palette = usePalette();
   return (
     <Pressable
       accessibilityRole="button"
@@ -84,6 +123,7 @@ export function Button({
   );
 }
 export function Card({ children }: { children: React.ReactNode }) {
+  const styles = useStyles();
   return <View style={styles.card}>{children}</View>;
 }
 export function Field({
@@ -97,6 +137,8 @@ export function Field({
   change: (v: string) => void;
   multiline?: boolean;
 }) {
+  const styles = useStyles();
+  const palette = usePalette();
   return (
     <View>
       <Label variant="caption">{label.toUpperCase()}</Label>
@@ -112,52 +154,62 @@ export function Field({
     </View>
   );
 }
-export const styles = StyleSheet.create({
-  buttonLabel: { fontSize: 15 },
-  title: {
-    fontFamily: 'DMSerifDisplay-Regular',
-    fontSize: 45,
-    lineHeight: 53,
-    color: palette.ink,
-  },
-  heading: {
-    fontFamily: 'DMSerifDisplay-Regular',
-    fontSize: 25,
-    lineHeight: 31,
-    color: palette.ink,
-  },
-  caption: {
-    fontFamily: 'SpaceMono-Regular',
-    fontSize: 11,
-    letterSpacing: 0.5,
-    color: palette.muted,
-  },
-  body: { fontFamily: sans, fontSize: 16, lineHeight: 23, color: palette.ink },
-  button: {
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  card: {
-    paddingVertical: 18,
-    gap: 9,
-    borderBottomColor: palette.rule,
-    borderBottomWidth: 1,
-  },
-  field: {
-    minHeight: 48,
-    borderBottomWidth: 1,
-    borderColor: palette.rule,
-    paddingVertical: 10,
-    color: palette.ink,
-    fontFamily: sans,
-    fontSize: 17,
-  },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  page: { paddingHorizontal: 24, paddingVertical: 24, gap: 16 },
-  fill: { flex: 1 },
-  rule: { height: 1, backgroundColor: palette.rule },
-  header: { gap: 12, marginBottom: 4 },
-});
+const makeStyles = ({ palette, size }: Tokens) =>
+  StyleSheet.create({
+    buttonLabel: { fontSize: size(15) },
+    title: {
+      fontFamily: 'DMSerifDisplay-Regular',
+      fontSize: size(45),
+      lineHeight: size(53),
+      color: palette.ink,
+    },
+    heading: {
+      fontFamily: 'DMSerifDisplay-Regular',
+      fontSize: size(25),
+      lineHeight: size(31),
+      color: palette.ink,
+    },
+    caption: {
+      fontFamily: 'SpaceMono-Regular',
+      fontSize: size(11),
+      letterSpacing: 0.5,
+      color: palette.muted,
+    },
+    body: {
+      fontFamily: sans,
+      fontSize: size(16),
+      lineHeight: size(23),
+      color: palette.ink,
+    },
+    button: {
+      minHeight: Math.max(44, size(44)),
+      paddingHorizontal: size(14),
+      borderRadius: 5,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    card: {
+      paddingVertical: size(18),
+      gap: size(9),
+      borderBottomColor: palette.rule,
+      borderBottomWidth: 1,
+    },
+    field: {
+      minHeight: Math.max(44, size(48)),
+      borderBottomWidth: 1,
+      borderColor: palette.rule,
+      paddingVertical: size(10),
+      color: palette.ink,
+      fontFamily: sans,
+      fontSize: size(17),
+    },
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: size(8) },
+    page: {
+      paddingHorizontal: size(24),
+      paddingVertical: size(24),
+      gap: size(16),
+    },
+    fill: { flex: 1 },
+    rule: { height: 1, backgroundColor: palette.rule },
+    header: { gap: size(12), marginBottom: size(4) },
+  });

@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../../theme/ThemeProvider';
+import type { Tokens } from '../../theme/themes';
 import React, { useState } from 'react';
 import {
   Keyboard,
@@ -8,7 +10,13 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Label, Masthead, palette, styles } from '../../components/ui';
+import {
+  Button,
+  Label,
+  Masthead,
+  usePalette,
+  useStyles,
+} from '../../components/ui';
 import { JournalMap } from '../../components/map/JournalMap';
 
 import { parsePoint, initialMapCenter } from '../../utils/coordinates';
@@ -21,6 +29,8 @@ export function LocationPicker({
   value: PhotoLocation | null;
   change: (p: PhotoLocation | null) => void;
 }) {
+  const styles = useStyles();
+  const local = useThemedStyles(makeLocal);
   const [visible, show] = useState(false);
   return (
     <View style={local.form}>
@@ -59,6 +69,9 @@ function Picker({
   close: () => void;
   save: (p: PhotoLocation) => void;
 }) {
+  const styles = useStyles();
+  const palette = usePalette();
+  const local = useThemedStyles(makeLocal);
   const [lat, setLat] = useState(String(value?.latitude ?? '')),
     [lon, setLon] = useState(String(value?.longitude ?? '')),
     [center, focus] = useState(value ?? initialMapCenter),
@@ -155,9 +168,10 @@ function Picker({
     </Modal>
   );
 }
-const local = StyleSheet.create({
-  form: { gap: 8 },
-  paper: { flex: 1, backgroundColor: palette.bg },
-  map: { height: 280, overflow: 'hidden' },
-  fields: { flexDirection: 'row', gap: 16 },
-});
+const makeLocal = ({ palette, size }: Tokens) =>
+  StyleSheet.create({
+    form: { gap: size(8) },
+    paper: { flex: 1, backgroundColor: palette.bg },
+    map: { height: size(280), overflow: 'hidden' },
+    fields: { flexDirection: 'row', gap: size(16) },
+  });

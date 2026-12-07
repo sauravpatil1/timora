@@ -8,8 +8,8 @@ import {
   Field,
   Label,
   Masthead,
-  styles,
   usePalette,
+  useStyles,
 } from '../../components/ui';
 import * as db from '../../database/repository';
 import { useEditor, type FormKind } from './hooks/useEditor';
@@ -24,6 +24,7 @@ export function Editor({
   close: () => void;
   saved: (entry?: db.Entry) => void;
 }) {
+  const styles = useStyles();
   const p = usePalette();
   const {
     title,

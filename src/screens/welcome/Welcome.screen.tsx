@@ -1,12 +1,13 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Button, Label, Card, styles } from '../../components/ui';
+import { Button, Label, Card, useStyles } from '../../components/ui';
 import type { useBootstrap } from './hooks/useBootstrap';
 export function WelcomeScreen({
   stage,
   start,
   finish,
 }: ReturnType<typeof useBootstrap>) {
+  const styles = useStyles();
   return (
     <View style={[styles.page, styles.fill, local.center]}>
       <Label variant="caption">TIMORY</Label>

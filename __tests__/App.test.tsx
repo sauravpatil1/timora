@@ -14,7 +14,7 @@ jest.mock('react-native-maps', () => ({
 jest.mock('@op-engineering/op-sqlite', () => ({ open: jest.fn() }));
 
 test('renders correctly', async () => {
-  await ReactTestRenderer.act(() => {
+  await ReactTestRenderer.act(async () => {
     ReactTestRenderer.create(<App />);
   });
 });

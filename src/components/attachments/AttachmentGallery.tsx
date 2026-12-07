@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Attachment } from '../../database/repository';
-import { Button, Label, styles } from '../ui';
+import { Button, Label, useStyles } from '../ui';
 import { openDocument } from './documents';
 export function AttachmentGallery({
   items = [],
@@ -13,6 +13,7 @@ export function AttachmentGallery({
   fallback?: string;
   openFallback?: () => void;
 }) {
+  const styles = useStyles();
   const [index, select] = useState<number>(),
     [failed, setFailed] = useState<string>();
   const photos = items.filter(f => f.kind === 'photo'),
@@ -61,11 +62,11 @@ export function AttachmentGallery({
       {current && index !== undefined && (
         <Modal visible onRequestClose={() => select(undefined)}>
           <SafeAreaView style={local.viewer}>
-            <Text style={local.name}>
+            <Text style={[styles.body, local.name]}>
               {current.name} · {index + 1} / {photos.length}
             </Text>
             {failed === current.uri ? (
-              <Text style={local.name}>Photo unavailable</Text>
+              <Text style={[styles.body, local.name]}>Photo unavailable</Text>
             ) : (
               <Image
                 source={{ uri: current.uri }}
@@ -110,5 +111,5 @@ const local = StyleSheet.create({
     borderRadius: 10,
   },
   viewer: { flex: 1, backgroundColor: '#17151A', padding: 16 },
-  name: { color: 'white', fontSize: 16, paddingVertical: 12 },
+  name: { color: 'white', paddingVertical: 12 },
 });

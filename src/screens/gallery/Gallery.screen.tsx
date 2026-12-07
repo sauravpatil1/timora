@@ -14,8 +14,8 @@ import {
   Button,
   Label,
   Masthead,
-  styles,
   usePalette,
+  useStyles,
 } from '../../components/ui';
 import * as db from '../../database/repository';
 import { useGallery } from './hooks/useGallery';
@@ -31,6 +31,7 @@ export function Gallery({
   close: () => void;
   changed: () => void;
 }) {
+  const styles = useStyles();
   const p = usePalette();
   const { openEntry } = useWorkspace();
   const {

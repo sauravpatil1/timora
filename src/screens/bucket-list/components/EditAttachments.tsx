@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Alert, Modal, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AttachmentEditor } from '../../../components/attachments/AttachmentEditor';
-import { Button, Label, styles, usePalette } from '../../../components/ui';
+import { Button, Label, usePalette, useStyles } from '../../../components/ui';
 import {
   updateBucketAttachments,
   type Attachment,
@@ -22,6 +22,7 @@ export function EditAttachments({
   close: () => void;
   saved: () => void;
 }) {
+  const styles = useStyles();
   const [items, change] = useState(target.attachments ?? []);
   const p = usePalette();
   async function save() {

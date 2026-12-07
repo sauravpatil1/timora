@@ -168,3 +168,9 @@ test('pins survive unrelated edits, can be cleared, and follow completed experie
   await db.complete(dream.id, true);
   expect(await db.achievement(dream.id)).toMatchObject(pin);
 });
+
+test('appearance defaults to Apricot and remembers the chosen palette', async () => {
+  expect(await db.loadTheme()).toBe('Apricot');
+  await db.saveTheme('Midnight Plum');
+  expect(await db.loadTheme()).toBe('Midnight Plum');
+});

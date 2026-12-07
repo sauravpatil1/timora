@@ -1,3 +1,5 @@
+import { useThemedStyles } from '../theme/ThemeProvider';
+import type { Tokens } from '../theme/themes';
 import React from 'react';
 import {
   BackHandler,
@@ -6,7 +8,7 @@ import {
   View,
   StyleSheet,
 } from 'react-native';
-import { Button, Label, Masthead, styles } from './ui';
+import { Button, Label, Masthead, useStyles } from './ui';
 import { JournalCover } from './JournalCover';
 import { coverOf } from '../utils/journal';
 import type { Entry } from '../database/repository';
@@ -25,6 +27,8 @@ export function StoryAlbum({
   close: () => void;
   entries: Entry[];
 }) {
+  const styles = useStyles();
+  const local = useThemedStyles(makeLocal);
   useFocusEffect(
     React.useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -69,13 +73,14 @@ export function StoryAlbum({
     />
   );
 }
-const local = StyleSheet.create({
-  header: { gap: 14 },
-  row: {
-    flexDirection: 'row',
-    gap: 14,
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  cover: { width: '34%' },
-});
+const makeLocal = ({ size }: Tokens) =>
+  StyleSheet.create({
+    header: { gap: size(14) },
+    row: {
+      flexDirection: 'row',
+      gap: size(14),
+      alignItems: 'center',
+      paddingVertical: size(8),
+    },
+    cover: { width: '34%' },
+  });
