@@ -1,4 +1,5 @@
 import { open } from '@op-engineering/op-sqlite';
+import { validPoint } from '../utils/coordinates';
 import catalogue from '../features/catalogue.json';
 
 export type EntryKind = 'Memory' | 'Milestone' | 'Journal' | 'Achievement';
@@ -8,6 +9,7 @@ export type Attachment = {
   name: string;
   bookmark?: string;
 };
+type WithCoordinates = { latitude?: number | null; longitude?: number | null };
 type WithAttachments = { attachments?: Attachment[] };
 function unpack<T>(rows: Record<string, unknown>[]): T[] {
   return rows.map(({ attachment_refs, ...record }) => ({
@@ -15,26 +17,28 @@ function unpack<T>(rows: Record<string, unknown>[]): T[] {
     attachments: JSON.parse(String(attachment_refs)),
   })) as T[];
 }
-export type Entry = WithAttachments & {
-  id: number;
-  title: string;
-  body: string;
-  day: string;
-  kind: EntryKind;
-  place: string;
-  photoDay?: string;
-  coverUri?: string;
-  indexedPhotos?: number;
-  favorite: number;
-};
-export type Dream = WithAttachments & {
-  id: number;
-  title: string;
-  body: string;
-  category: string;
-  saved: number;
-  done: number;
-};
+export type Entry = WithCoordinates &
+  WithAttachments & {
+    id: number;
+    title: string;
+    body: string;
+    day: string;
+    kind: EntryKind;
+    place: string;
+    photoDay?: string;
+    coverUri?: string;
+    indexedPhotos?: number;
+    favorite: number;
+  };
+export type Dream = WithCoordinates &
+  WithAttachments & {
+    id: number;
+    title: string;
+    body: string;
+    category: string;
+    saved: number;
+    done: number;
+  };
 export type Collection = WithAttachments & {
   target: string;
   target_kind: TargetKind;
@@ -52,7 +56,7 @@ export async function initialize() {
   const version = Number(
     (await database.execute('PRAGMA user_version')).rows[0].user_version,
   );
-  if (version > 5) throw Error('Unsupported version');
+  if (version > 6) throw Error('Unsupported version');
   if (version === 0)
     await database.transaction(async tx => {
       for (const sql of [
@@ -116,6 +120,23 @@ export async function initialize() {
         );
       await tx.execute('PRAGMA user_version=5');
     });
+  if (version < 6)
+    await database.transaction(async tx => {
+      for (const table of ['entries', 'dreams']) {
+        await tx.execute('ALTER TABLE ' + table + ' ADD COLUMN latitude REAL');
+        await tx.execute('ALTER TABLE ' + table + ' ADD COLUMN longitude REAL');
+      }
+      await tx.execute('PRAGMA user_version=6');
+    });
+}
+function validateLocation({ latitude, longitude }: WithCoordinates) {
+  if (
+    (latitude === undefined && longitude === undefined) ||
+    (latitude === null && longitude === null)
+  )
+    return;
+  if (latitude == null || longitude == null || !validPoint(latitude, longitude))
+    throw Error('Invalid location');
 }
 export type TargetKind = 'Lifetime' | 'Age' | 'Year' | 'Date';
 export function validTarget(kind: TargetKind, value: string) {
@@ -160,6 +181,7 @@ export async function saveEntry(
   id?: number,
 ) {
   if (!entry.title.trim() || !validDay(entry.day)) throw Error('Invalid entry');
+  validateLocation(entry);
   const args = [
     entry.title.trim(),
     entry.body,
@@ -169,9 +191,13 @@ export async function saveEntry(
   ];
   if (id) {
     await database.execute(
-      'UPDATE entries SET title=?,body=?,day=?,place=?,kind=?,attachment_refs=COALESCE(?,attachment_refs) WHERE id=?',
+      'UPDATE entries SET title=?,body=?,day=?,place=?,kind=?,latitude=CASE WHEN ? THEN ? ELSE latitude END,longitude=CASE WHEN ? THEN ? ELSE longitude END,attachment_refs=COALESCE(?,attachment_refs) WHERE id=?',
       [
         ...args,
+        Number(entry.latitude !== undefined),
+        entry.latitude ?? null,
+        Number(entry.longitude !== undefined),
+        entry.longitude ?? null,
         entry.attachments ? JSON.stringify(entry.attachments) : null,
         id,
       ],
@@ -179,8 +205,13 @@ export async function saveEntry(
     return id;
   }
   const result = await database.execute(
-    'INSERT INTO entries(title,body,day,place,kind,attachment_refs) VALUES(?,?,?,?,?,?) RETURNING id',
-    [...args, JSON.stringify(entry.attachments ?? [])],
+    'INSERT INTO entries(title,body,day,place,kind,latitude,longitude,attachment_refs) VALUES(?,?,?,?,?,?,?,?) RETURNING id',
+    [
+      ...args,
+      entry.latitude ?? null,
+      entry.longitude ?? null,
+      JSON.stringify(entry.attachments ?? []),
+    ],
   );
   return Number(result.rows[0].id);
 }
@@ -266,15 +297,25 @@ export async function addStep(id: number, title: string) {
 }
 export const toggleStep = (id: number) =>
   database.execute('UPDATE steps SET done=1-done WHERE id=?', [id]);
-export const createDream = (
+export function createDream(
   title: string,
   body: string,
   attachments: Attachment[] = [],
-) =>
-  database.execute(
-    'INSERT INTO dreams(title,body,category,saved,attachment_refs) VALUES(?,?,?,1,?)',
-    [title.trim(), body, 'Personal', JSON.stringify(attachments)],
+  point?: PhotoLocation | null,
+) {
+  if (point) validateLocation(point);
+  return database.execute(
+    'INSERT INTO dreams(title,body,category,saved,attachment_refs,latitude,longitude) VALUES(?,?,?,1,?,?,?)',
+    [
+      title.trim(),
+      body,
+      'Personal',
+      JSON.stringify(attachments),
+      point?.latitude ?? null,
+      point?.longitude ?? null,
+    ],
   );
+}
 export const like = (id: number) =>
   database.execute('UPDATE dreams SET saved=1-saved WHERE id=?', [id]);
 export const setMember = (list: number, dream: number, add: boolean) =>
@@ -287,7 +328,7 @@ export const setMember = (list: number, dream: number, add: boolean) =>
 export async function complete(id: number, done: boolean) {
   if (done)
     await database.execute(
-      "INSERT OR IGNORE INTO entries(title,body,kind,day,dream_id,attachment_refs) SELECT title,body,'Achievement',?,id,attachment_refs FROM dreams WHERE id=?",
+      "INSERT OR IGNORE INTO entries(title,body,kind,day,dream_id,attachment_refs,latitude,longitude) SELECT title,body,'Achievement',?,id,attachment_refs,latitude,longitude FROM dreams WHERE id=?",
       [today(), id],
     );
   else await database.execute('DELETE FROM entries WHERE dream_id=?', [id]);

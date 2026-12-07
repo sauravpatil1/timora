@@ -8,7 +8,7 @@ Days use UTC because the library timestamps do not expose historical timezone of
 
 ## Maps
 
-Android uses the native Google Maps SDK. Supply a restricted Maps SDK for Android key through the TIMORY_MAPS_KEY environment variable or the same Gradle property, then rebuild. Restrict the key to the application ID and signing certificate. Without the key, the location list and Open in Google Maps work. iOS uses MapKit for the embedded map and the same Google Maps link for opening a place. The link shares the selected rounded coordinates when tapped. Showing the embedded map can load online map tiles.
+Android uses the native Google Maps SDK. Supply a restricted Maps SDK for Android key through the TIMORY_MAPS_KEY environment variable or the same Gradle property, then rebuild. Restrict the key to the application ID and signing certificate. Android builds without a key use an interactive OpenStreetMap tile map. iOS uses MapKit for the embedded map and the same Google Maps link for opening a place. The link shares the selected rounded coordinates when tapped. Viewing a map requests tiles for the visible area. Memories, milestones, journal entries and experiences can store an optional pin chosen on the map or entered as coordinates. Completing a pinned experience copies its coordinates to the achievement.
 
 ## Native compatibility
 

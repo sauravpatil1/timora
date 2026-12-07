@@ -16,6 +16,15 @@ export function useEditor(
   const [attachments, setAttachments] = useState<db.Attachment[]>(
     entry?.attachments ?? [],
   );
+  const [location, setLocation] = useState<db.PhotoLocation | null>(
+    entry?.latitude != null && entry.longitude != null
+      ? { latitude: entry.latitude, longitude: entry.longitude }
+      : null,
+  );
+  const coordinates = {
+    latitude: location?.latitude ?? null,
+    longitude: location?.longitude ?? null,
+  };
   const busy = useRef(false);
   const dated = kind !== 'Bucket list' && kind !== 'Experience';
   async function save() {
@@ -35,14 +44,15 @@ export function useEditor(
       if (kind === 'Bucket list')
         await db.createList(title, body, targetKind, target, attachments);
       else if (kind === 'Experience')
-        await db.createDream(title, body, attachments);
+        await db.createDream(title, body, attachments, location);
       else {
         const id = await db.saveEntry(
-          { title, body, kind, day, place, attachments },
+          { title, body, kind, day, place, attachments, ...coordinates },
           entry?.id,
         );
         saved({
           id,
+          ...coordinates,
           title: title.trim(),
           body,
           kind,
@@ -81,6 +91,8 @@ export function useEditor(
     attachments,
     setAttachments,
     dated,
+    location,
+    setLocation,
     save,
   };
 }

@@ -141,3 +141,30 @@ test('attachments retain local references, cover order, and completion history',
     files,
   );
 });
+
+test('pins survive unrelated edits, can be cleared, and follow completed experiences', async () => {
+  const pin = { latitude: 0, longitude: -122.45 };
+  const draft = {
+    kind: 'Memory',
+    title: 'Harbour',
+    body: '',
+    place: '',
+    day: '2026-12-07',
+  };
+  const id = await db.saveEntry({ ...draft, ...pin });
+  await db.saveEntry({ ...draft, title: 'The harbour' }, id);
+  expect((await db.entries('harbour'))[0]).toMatchObject(pin);
+  await expect(
+    db.saveEntry({ ...draft, latitude: 91, longitude: 0 }, id),
+  ).rejects.toThrow();
+  await expect(db.saveEntry({ ...draft, latitude: 5 }, id)).rejects.toThrow();
+  await db.saveEntry({ ...draft, latitude: null, longitude: null }, id);
+  expect((await db.entries('harbour'))[0]).toMatchObject({
+    latitude: null,
+    longitude: null,
+  });
+  await db.createDream('Coastal walk', '', [], pin);
+  const dream = (await db.dreams()).find(row => row.title === 'Coastal walk');
+  await db.complete(dream.id, true);
+  expect(await db.achievement(dream.id)).toMatchObject(pin);
+});

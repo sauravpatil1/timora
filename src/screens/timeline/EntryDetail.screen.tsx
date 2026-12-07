@@ -46,6 +46,11 @@ export function EntryDetail({
 
           <Label variant="title">{item.title}</Label>
           {!!item.place && <Label>{item.place}</Label>}
+          {item.latitude != null && item.longitude != null && (
+            <Label variant="caption">
+              {item.latitude.toFixed(6)}, {item.longitude.toFixed(6)}
+            </Label>
+          )}
           <Rule />
           {item.photoDay && (
             <Button
