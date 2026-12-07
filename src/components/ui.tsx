@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -25,19 +26,19 @@ function SettingsButton() {
       accessibilityLabel="Settings"
       hitSlop={4}
       onPress={openSettings}
-      style={chrome.gear}
+      style={chrome.settingsButton}
     >
-      <Text
-        allowFontScaling={false}
-        style={{ color: palette.ink, fontSize: size(25) }}
-      >
-        ⚙︎
-      </Text>
+      <Image
+        accessible={false}
+        source={require('../assets/icons/settings.png')}
+        resizeMode="contain"
+        style={{ width: size(24), height: size(24), tintColor: palette.ink }}
+      />
     </Pressable>
   );
 }
 const chrome = StyleSheet.create({
-  gear: {
+  settingsButton: {
     minWidth: 44,
     minHeight: 44,
     alignItems: 'center',
