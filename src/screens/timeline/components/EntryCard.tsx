@@ -63,7 +63,7 @@ const local = StyleSheet.create({
     marginLeft: -5,
     marginTop: 9,
   },
-  content: { gap: 9, flex: 1, paddingBottom: 24 },
+  content: { gap: 9, flex: 1, paddingBottom: 40 },
   compact: { flexDirection: 'row' },
   thumb: { width: 76 },
 });

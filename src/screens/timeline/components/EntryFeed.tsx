@@ -33,7 +33,7 @@ export function EntryFeed({
   return (
     <FlatList
       data={entries}
-      contentContainerStyle={styles.page}
+      contentContainerStyle={[styles.page, local.list]}
       keyboardShouldPersistTaps="handled"
       keyExtractor={entry => String(entry.id)}
       ListHeaderComponent={
@@ -88,6 +88,7 @@ export function EntryFeed({
 }
 
 const local = StyleSheet.create({
-  header: { gap: 12, marginBottom: 16 },
+  list: { gap: 0 },
+  header: { gap: 12, marginBottom: 32 },
   month: { paddingVertical: 12 },
 });
