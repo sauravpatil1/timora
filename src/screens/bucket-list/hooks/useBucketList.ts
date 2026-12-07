@@ -51,6 +51,7 @@ export function useBucketList(revision: number, refresh: () => void) {
     setMode,
     select,
     lists,
+    all,
     members,
     query,
     search,

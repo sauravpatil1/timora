@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Label, styles, usePalette } from '../../components/ui';
 import * as db from '../../database/repository';
 import { useGallery } from './hooks/useGallery';
+import { useWorkspace } from '../../navigation/workspace';
 export function Gallery({
   day,
   location,
@@ -25,6 +26,7 @@ export function Gallery({
   changed: () => void;
 }) {
   const p = usePalette();
+  const { openEntry } = useWorkspace();
   const {
     photos,
     selected,
@@ -53,6 +55,23 @@ export function Gallery({
               }
             />
             <Label>{status}</Label>
+            {selected.day && (
+              <Button
+                label="Read memory   →"
+                onPress={async () => {
+                  try {
+                    const entry = await db.linkedEntry(
+                      'photoDay',
+                      selected.day!,
+                    );
+                    if (entry) openEntry(entry);
+                    else report('No journal entry for this photo.');
+                  } catch {
+                    report('Could not read this memory.');
+                  }
+                }}
+              />
+            )}
             <Button label="Back to photos" onPress={() => select(undefined)} />
           </View>
         ) : (

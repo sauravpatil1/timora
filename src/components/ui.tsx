@@ -4,29 +4,23 @@ import {
   StyleSheet,
   Text,
   View,
-  useColorScheme,
   TextInput,
   Platform,
 } from 'react-native';
+export const palette = {
+  bg: '#F7F3E8',
+  surface: '#FBF8EF',
+  ink: '#23362E',
+  muted: '#556557',
+  accent: '#A34427',
+  green: '#385847',
+  soft: '#E8E3D3',
+  rule: '#CECDBD',
+};
 export function usePalette() {
-  return useColorScheme() === 'dark'
-    ? {
-        bg: '#14131A',
-        surface: '#22202B',
-        ink: '#F8F4EF',
-        muted: '#C0B9CB',
-        accent: '#C8B6FF',
-        soft: '#322840',
-      }
-    : {
-        bg: '#FAF8F4',
-        surface: '#FFFFFF',
-        ink: '#24202B',
-        muted: '#675F70',
-        accent: '#6746A6',
-        soft: '#EDE6F8',
-      };
+  return palette;
 }
+const sans = Platform.OS === 'ios' ? 'DM Sans' : 'DMSans';
 export function Label({
   children,
   variant = 'body',
@@ -34,16 +28,24 @@ export function Label({
   children: React.ReactNode;
   variant?: 'title' | 'body' | 'caption' | 'heading';
 }) {
-  const p = usePalette();
+  return <Text style={styles[variant]}>{children}</Text>;
+}
+export function Rule() {
+  return <View style={styles.rule} />;
+}
+export function Masthead({
+  section,
+  title,
+}: {
+  section: string;
+  title: string;
+}) {
   return (
-    <Text
-      style={[
-        styles[variant],
-        { color: variant === 'caption' ? p.muted : p.ink },
-      ]}
-    >
-      {children}
-    </Text>
+    <View style={styles.header}>
+      <Label variant="caption">TIMORY / {section.toUpperCase()}</Label>
+      <Label variant="title">{title}</Label>
+      <Rule />
+    </View>
   );
 }
 export function Button({
@@ -55,26 +57,32 @@ export function Button({
   onPress: () => void;
   primary?: boolean;
 }) {
-  const p = usePalette();
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={[styles.button, { backgroundColor: primary ? p.accent : p.soft }]}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          backgroundColor: primary ? palette.green : palette.soft,
+          opacity: pressed ? 0.72 : 1,
+        },
+      ]}
     >
-      <Text style={{ fontWeight: '600', color: primary ? p.bg : p.ink }}>
+      <Text
+        style={{
+          fontFamily: sans,
+          color: primary ? palette.bg : palette.ink,
+          fontSize: 15,
+        }}
+      >
         {label}
       </Text>
     </Pressable>
   );
 }
 export function Card({ children }: { children: React.ReactNode }) {
-  const p = usePalette();
-  return (
-    <View style={[styles.card, { backgroundColor: p.surface }]}>
-      {children}
-    </View>
-  );
+  return <View style={styles.card}>{children}</View>;
 }
 export function Field({
   label,
@@ -87,35 +95,66 @@ export function Field({
   change: (v: string) => void;
   multiline?: boolean;
 }) {
-  const p = usePalette();
   return (
-    <TextInput
-      accessibilityLabel={label}
-      placeholder={label}
-      placeholderTextColor={p.muted}
-      multiline={multiline}
-      value={value}
-      onChangeText={change}
-      style={[styles.field, { color: p.ink, backgroundColor: p.surface }]}
-    />
+    <View>
+      <Label variant="caption">{label.toUpperCase()}</Label>
+      <TextInput
+        accessibilityLabel={label}
+        placeholder={label}
+        placeholderTextColor={palette.muted}
+        multiline={multiline}
+        value={value}
+        onChangeText={change}
+        style={styles.field}
+      />
+    </View>
   );
 }
-const serif = Platform.select({ ios: 'Georgia', android: 'serif' });
 export const styles = StyleSheet.create({
-  title: { fontFamily: serif, fontSize: 42, lineHeight: 49 },
-  heading: { fontFamily: serif, fontSize: 24 },
-  caption: { fontSize: 13, letterSpacing: 0.5 },
-  body: { fontSize: 16, lineHeight: 23 },
+  title: {
+    fontFamily: 'DMSerifDisplay-Regular',
+    fontSize: 45,
+    lineHeight: 53,
+    color: palette.ink,
+  },
+  heading: {
+    fontFamily: 'DMSerifDisplay-Regular',
+    fontSize: 25,
+    lineHeight: 31,
+    color: palette.ink,
+  },
+  caption: {
+    fontFamily: 'SpaceMono-Regular',
+    fontSize: 11,
+    letterSpacing: 0.5,
+    color: palette.muted,
+  },
+  body: { fontFamily: sans, fontSize: 16, lineHeight: 23, color: palette.ink },
   button: {
     minHeight: 44,
     paddingHorizontal: 14,
-    borderRadius: 18,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  card: { borderRadius: 22, padding: 20, gap: 9, marginBottom: 12 },
-  field: { minHeight: 48, borderRadius: 14, padding: 12, fontSize: 16 },
+  card: {
+    paddingVertical: 18,
+    gap: 9,
+    borderBottomColor: palette.rule,
+    borderBottomWidth: 1,
+  },
+  field: {
+    minHeight: 48,
+    borderBottomWidth: 1,
+    borderColor: palette.rule,
+    paddingVertical: 10,
+    color: palette.ink,
+    fontFamily: sans,
+    fontSize: 17,
+  },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  page: { padding: 18, gap: 12 },
+  page: { paddingHorizontal: 24, paddingVertical: 24, gap: 16 },
   fill: { flex: 1 },
+  rule: { height: 1, backgroundColor: palette.rule },
+  header: { gap: 12, marginBottom: 4 },
 });

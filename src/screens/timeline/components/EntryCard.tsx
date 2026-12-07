@@ -1,78 +1,66 @@
 import React from 'react';
-import { Alert, Share, View } from 'react-native';
-import { Button, Card, Label, styles } from '../../../components/ui';
-import * as db from '../../../database/repository';
+import { Pressable, View, StyleSheet } from 'react-native';
+import type { Entry } from '../../../database/repository';
 import { useWorkspace } from '../../../navigation/workspace';
-import { AttachmentGallery } from '../../../components/attachments/AttachmentGallery';
-export function EntryCard({ item }: { item: db.Entry }) {
-  const { openGallery: setGallery, openEditor, refresh } = useWorkspace();
-  async function mutate(task: Promise<unknown>) {
-    try {
-      await task;
-      refresh();
-    } catch {
-      Alert.alert('Could not save this change');
-    }
-  }
+import { JournalCover } from '../../../components/JournalCover';
+import { Label, palette, styles } from '../../../components/ui';
+import { coverOf, monthName } from '../../../utils/journal';
+export function EntryCard({
+  item,
+  hero = false,
+}: {
+  item: Entry;
+  hero?: boolean;
+}) {
+  const { openEntry } = useWorkspace();
   return (
-    <Card>
-      <AttachmentGallery
-        items={item.attachments}
-        fallback={item.coverUri}
-        openFallback={
-          item.photoDay ? () => setGallery({ day: item.photoDay }) : undefined
-        }
-      />
-      <Label variant="caption">
-        {[item.day, item.kind, item.place].filter(Boolean).join('  ·  ')}
-      </Label>
-      <Label variant="heading">{item.title}</Label>
-      {item.photoDay && (
-        <Button
-          label="View photos"
-          onPress={() => setGallery({ day: item.photoDay })}
-        />
-      )}
-      {!!item.body && <Label>{item.body}</Label>}
-      <View style={styles.row}>
-        <Button
-          label={item.favorite ? 'Unfavourite' : 'Favourite'}
-          onPress={() => mutate(db.favorite(item.id))}
-        />
-        <Button
-          label="Edit"
-          onPress={() => {
-            openEditor(item.kind, item);
-          }}
-        />
-        <Button
-          label="Share"
-          onPress={() =>
-            Share.share({
-              message: [item.title, item.body].filter(Boolean).join('\n'),
-            }).catch(() => Alert.alert('Sharing unavailable'))
-          }
-        />
-        <Button
-          label="Delete"
-          onPress={() =>
-            Alert.alert(
-              'Delete this entry?',
-              item.kind === 'Achievement'
-                ? 'This also undoes completion of the experience.'
-                : 'This removes the saved entry.',
-              [
-                { text: 'Cancel' },
-                {
-                  text: 'Delete',
-                  style: 'destructive',
-                  onPress: () => mutate(db.removeEntry(item.id)),
-                },
-              ],
-            )
-          }
-        />
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={item.title}
+      onPress={() => openEntry(item)}
+      style={local.row}
+    >
+      <View style={local.date}>
+        <Label variant="heading">{item.day.slice(8)}</Label>
+        <Label variant="caption">
+          {monthName(item.day, true).toUpperCase()}
+        </Label>
       </View>
-    </Card>
+      <View style={local.spine}>
+        <View style={local.dot} />
+      </View>
+      <View style={[local.content, !hero && local.compact]}>
+        {(hero || coverOf(item)) && (
+          <View style={!hero && local.thumb}>
+            <JournalCover
+              uri={coverOf(item)}
+              title={item.title}
+              ratio={hero ? 1.8 : 1}
+            />
+          </View>
+        )}
+        <View style={styles.fill}>
+          <Label variant="caption">{item.kind.toUpperCase()}</Label>
+          <Label variant="heading">{item.title}</Label>
+          {!!item.place && <Label variant="caption">{item.place}</Label>}
+        </View>
+      </View>
+    </Pressable>
   );
 }
+const local = StyleSheet.create({
+  row: { flexDirection: 'row' },
+  date: { width: 43 },
+  spine: { width: 16, borderLeftWidth: 1, borderColor: palette.rule },
+  dot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: palette.accent,
+    marginLeft: -5,
+    marginTop: 9,
+  },
+  content: { gap: 9, flex: 1, paddingBottom: 24 },
+  compact: { flexDirection: 'row' },
+  thumb: { width: 76 },
+});

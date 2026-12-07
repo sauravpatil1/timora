@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Text } from 'react-native';
+import { Image } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
   NavigationContainer,
@@ -9,7 +9,7 @@ import { TimelineScreen } from '../screens/timeline/Timeline.screen';
 import { MemoriesScreen } from '../screens/memories/Memories.screen';
 import { PlacesScreen } from '../screens/places/Places.screen';
 import { BucketListScreen } from '../screens/bucket-list/BucketList.screen';
-import { CreateSheet } from '../screens/create/components/CreateSheet';
+import { CreateScreen } from '../screens/create/Create.screen';
 import { Editor } from '../screens/editor/Editor.screen';
 import type { FormKind } from '../screens/editor/hooks/useEditor';
 import { Gallery } from '../screens/gallery/Gallery.screen';
@@ -24,29 +24,29 @@ type Routes = {
   'Bucket list': undefined;
 };
 const Tab = createBottomTabNavigator<Routes>();
-function tabIcon(glyph: string) {
+function tabIcon(source: number) {
   return function TabIcon({ color, size }: { color: string; size: number }) {
     return (
-      <Text accessible={false} style={{ color, fontSize: size }}>
-        {glyph}
-      </Text>
+      <Image
+        source={source}
+        resizeMode="contain"
+        style={{ width: size, height: size, tintColor: color }}
+      />
     );
   };
 }
 const icons = {
-  Timeline: tabIcon('◷'),
-  Memories: tabIcon('♡'),
-  Create: tabIcon('＋'),
-  Places: tabIcon('◎'),
-  'Bucket list': tabIcon('☆'),
+  Timeline: tabIcon(require('../assets/icons/timeline.png')),
+  Memories: tabIcon(require('../assets/icons/memories.png')),
+  Create: tabIcon(require('../assets/icons/create.png')),
+  Places: tabIcon(require('../assets/icons/places.png')),
+  'Bucket list': tabIcon(require('../assets/icons/bucketlist.png')),
 };
+import { EntryDetail } from '../screens/timeline/EntryDetail.screen';
 type Overlay =
-  | { type: 'create' }
+  | { type: 'detail'; entry: Entry }
   | { type: 'gallery'; filter: GalleryFilter }
   | { type: 'editor'; kind: FormKind; entry?: Entry };
-function CreateAction() {
-  return null;
-}
 export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
   const p = usePalette(),
     navigation = useNavigationContainerRef<Routes>();
@@ -62,6 +62,7 @@ export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
         revision,
         refresh,
         nativeMapEnabled,
+        openEntry: entry => setOverlay({ type: 'detail', entry }),
         openGallery: filter => setOverlay({ type: 'gallery', filter }),
         openEditor: (kind, entry) =>
           setOverlay({ type: 'editor', kind, entry }),
@@ -74,7 +75,8 @@ export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
             headerShown: false,
             tabBarAccessibilityLabel: route.name,
             sceneStyle: { backgroundColor: p.bg },
-            tabBarStyle: { backgroundColor: p.surface },
+            tabBarStyle: { backgroundColor: p.soft, borderTopColor: p.rule },
+            tabBarLabelPosition: 'below-icon',
             tabBarActiveTintColor: p.accent,
             tabBarInactiveTintColor: p.muted,
             tabBarIcon: icons[route.name],
@@ -82,21 +84,14 @@ export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
         >
           <Tab.Screen name="Timeline" component={TimelineScreen} />
           <Tab.Screen name="Memories" component={MemoriesScreen} />
-          <Tab.Screen
-            name="Create"
-            component={CreateAction}
-            listeners={{
-              tabPress: event => {
-                event.preventDefault();
-                setOverlay({ type: 'create' });
-              },
-            }}
-          />
+          <Tab.Screen name="Create" component={CreateScreen} />
           <Tab.Screen name="Places" component={PlacesScreen} />
           <Tab.Screen name="Bucket list" component={BucketListScreen} />
         </Tab.Navigator>
       </NavigationContainer>
-      {overlay?.type === 'create' && <CreateSheet close={close} />}
+      {overlay?.type === 'detail' && (
+        <EntryDetail item={overlay.entry} close={close} />
+      )}
       {overlay?.type === 'gallery' && (
         <Gallery {...overlay.filter} changed={refresh} close={close} />
       )}
@@ -105,14 +100,15 @@ export function MainTabs({ nativeMapEnabled }: { nativeMapEnabled: boolean }) {
           kind={overlay.kind}
           entry={overlay.entry}
           close={close}
-          saved={() => {
+          saved={entry => {
             navigation.navigate(
               overlay.kind === 'Bucket list' || overlay.kind === 'Experience'
                 ? 'Bucket list'
                 : 'Timeline',
             );
             refresh();
-            close();
+            if (entry) setOverlay({ type: 'detail', entry });
+            else close();
           }}
         />
       )}

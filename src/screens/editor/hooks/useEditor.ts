@@ -5,7 +5,7 @@ export type FormKind = db.EntryKind | 'Bucket list' | 'Experience';
 export function useEditor(
   kind: FormKind,
   entry: db.Entry | undefined,
-  saved: () => void,
+  saved: (entry?: db.Entry) => void,
 ) {
   const [title, setTitle] = useState(entry?.title ?? ''),
     [body, setBody] = useState(entry?.body ?? ''),
@@ -36,11 +36,25 @@ export function useEditor(
         await db.createList(title, body, targetKind, target, attachments);
       else if (kind === 'Experience')
         await db.createDream(title, body, attachments);
-      else
-        await db.saveEntry(
+      else {
+        const id = await db.saveEntry(
           { title, body, kind, day, place, attachments },
           entry?.id,
         );
+        saved({
+          id,
+          title: title.trim(),
+          body,
+          kind,
+          day,
+          place,
+          attachments,
+          favorite: entry?.favorite ?? 0,
+          photoDay: entry?.photoDay,
+          coverUri: entry?.coverUri,
+        });
+        return;
+      }
       saved();
     } catch {
       Alert.alert(

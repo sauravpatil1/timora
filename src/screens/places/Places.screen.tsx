@@ -12,7 +12,7 @@ export function PlacesScreen() {
   const names = [...new Set(items.map(item => item.place).filter(Boolean))];
   return (
     <EntryFeed
-      title="My places"
+      title="Places"
       entries={items.filter(
         item => item.place && (!place || item.place === place),
       )}

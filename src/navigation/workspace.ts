@@ -6,6 +6,7 @@ type Workspace = {
   revision: number;
   refresh: () => void;
   nativeMapEnabled: boolean;
+  openEntry: (item: Entry) => void;
   openEditor: (kind: FormKind, entry?: Entry) => void;
   openGallery: (filter: GalleryFilter) => void;
 };

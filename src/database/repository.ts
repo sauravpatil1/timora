@@ -166,7 +166,7 @@ export async function saveEntry(
     entry.place,
     entry.kind,
   ];
-  if (id)
+  if (id) {
     await database.execute(
       'UPDATE entries SET title=?,body=?,day=?,place=?,kind=?,attachment_refs=COALESCE(?,attachment_refs) WHERE id=?',
       [
@@ -175,11 +175,29 @@ export async function saveEntry(
         id,
       ],
     );
-  else
-    await database.execute(
-      'INSERT INTO entries(title,body,day,place,kind,attachment_refs) VALUES(?,?,?,?,?,?)',
-      [...args, JSON.stringify(entry.attachments ?? [])],
-    );
+    return id;
+  }
+  const result = await database.execute(
+    'INSERT INTO entries(title,body,day,place,kind,attachment_refs) VALUES(?,?,?,?,?,?) RETURNING id',
+    [...args, JSON.stringify(entry.attachments ?? [])],
+  );
+  return Number(result.rows[0].id);
+}
+export async function linkedEntry(
+  by: 'id' | 'photoDay' | 'dream',
+  value: string | number,
+) {
+  const where = { id: 'e.id', dream: 'e.dream_id', photoDay: 'p.day' }[by];
+  return unpack<Entry>(
+    (
+      await database.execute(
+        'SELECT e.*,p.day photoDay,(SELECT uri FROM photos WHERE day=p.day ORDER BY timestamp DESC,id LIMIT 1) coverUri FROM entries e LEFT JOIN photo_days p ON p.entry_id=e.id WHERE ' +
+          where +
+          '=?',
+        [value],
+      )
+    ).rows,
+  )[0];
 }
 export const favorite = (id: number) =>
   database.execute('UPDATE entries SET favorite=1-favorite WHERE id=?', [id]);
@@ -350,10 +368,11 @@ export async function photoPage(
 export async function photoPlaces() {
   return (
     await database.execute(
-      'SELECT MIN(id) id,ROUND(latitude,3) latitude,ROUND(longitude,3) longitude,COUNT(*) total FROM photos WHERE latitude IS NOT NULL AND longitude IS NOT NULL GROUP BY ROUND(latitude,3),ROUND(longitude,3) ORDER BY total DESC,id LIMIT 500',
+      'SELECT MIN(id) id, uri,ROUND(latitude,3) latitude,ROUND(longitude,3) longitude,COUNT(*) total FROM photos WHERE latitude IS NOT NULL AND longitude IS NOT NULL GROUP BY ROUND(latitude,3),ROUND(longitude,3) ORDER BY total DESC,id LIMIT 500',
     )
   ).rows as {
     id: string;
+    uri: string;
     latitude: number;
     longitude: number;
     total: number;

@@ -2,7 +2,14 @@ import { AttachmentEditor } from '../../components/attachments/AttachmentEditor'
 import React from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Field, Label, styles, usePalette } from '../../components/ui';
+import {
+  Button,
+  Field,
+  Label,
+  Masthead,
+  styles,
+  usePalette,
+} from '../../components/ui';
 import * as db from '../../database/repository';
 import { useEditor, type FormKind } from './hooks/useEditor';
 export function Editor({
@@ -14,7 +21,7 @@ export function Editor({
   kind: FormKind;
   entry?: db.Entry;
   close: () => void;
-  saved: () => void;
+  saved: (entry?: db.Entry) => void;
 }) {
   const p = usePalette();
   const {
@@ -42,9 +49,10 @@ export function Editor({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.page}
         >
-          <Label variant="title">
-            {entry ? 'Edit' : 'New'} {kind.toLowerCase()}
-          </Label>
+          <Masthead
+            section="Field notes"
+            title={(entry ? 'Edit ' : 'New ') + kind.toLowerCase()}
+          />
           <Field label="Title" value={title} change={setTitle} />
           <Field
             label={
