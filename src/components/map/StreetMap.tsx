@@ -70,7 +70,7 @@ export function StreetMap({
               '/' +
               y +
               '.png',
-            headers: { 'User-Agent': 'Timory/1.0 (com.timora)' },
+            headers: { 'User-Agent': 'Timora/1.0 (com.timora)' },
           }}
           style={[local.tile, { left: x * 256 - left, top: y * 256 - top }]}
         />,

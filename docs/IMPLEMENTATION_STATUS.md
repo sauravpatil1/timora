@@ -2,7 +2,7 @@
 
 Current increment covers parts of phases 1, 2 and 5. The original product scope is in PRODUCT_REQUIREMENTS.md.
 
-- [x] Extend React Native 0.88.1 and retain the existing native identifiers and build setup. Use Timory for the launcher name.
+- [x] Extend React Native 0.88.1 and use the Timora launcher name and com.timora identifier on both platforms.
 - [x] Bootstrap OP-SQLite 19.0.7. Enable foreign keys, WAL, versioned SQL migrations and parameterized repository queries. Use SQLite for preferences because the existing iOS Swift Package Manager build rejected the mixed Swift/Objective-C++ MMKV and Nitro targets.
 - [x] Provide local onboarding, system appearance, five bottom actions and a creation sheet.
 - [x] Discover 154 offline catalogue ideas in 14 categories, save or unsave, create custom experiences and multiple lists, choose a lifetime, age, year or date target, manage shared memberships and per-experience checklists.
@@ -33,4 +33,4 @@ Android validation used a separate emulator and a synthetic geotagged JPEG. Gran
 
 ## Local attachments
 
-Entries, experiences and bucket lists support ordered photo references and PDF or Word document references. The selected cover opens a full-screen photo viewer. Android emulator validation covered creating a milestone with a library photo and PDF, restarting Timory, reopening the photo, and launching the system PDF viewer. iOS Simulator compilation passed. Interactive iOS document-provider and Word-viewer validation remains open.
+Entries, experiences and bucket lists support ordered photo references and PDF or Word document references. The selected cover opens a full-screen photo viewer. Android emulator validation covered creating a milestone with a library photo and PDF, restarting Timora, reopening the photo, and launching the system PDF viewer. iOS Simulator compilation passed. Interactive iOS document-provider and Word-viewer validation remains open.
