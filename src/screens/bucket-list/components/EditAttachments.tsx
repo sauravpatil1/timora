@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Alert, Modal, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, View, ScrollView } from 'react-native';
 import { AttachmentEditor } from '../../../components/attachments/AttachmentEditor';
-import { Button, Label, usePalette, useStyles } from '../../../components/ui';
+import { Button, usePalette, useStyles } from '../../../components/ui';
 import {
   updateBucketAttachments,
   type Attachment,
@@ -37,15 +36,12 @@ export function EditAttachments({
     }
   }
   return (
-    <Modal onRequestClose={close}>
-      <SafeAreaView style={[styles.fill, { backgroundColor: p.bg }]}>
-        <ScrollView contentContainerStyle={styles.page}>
-          <Label variant="title">{target.title}</Label>
-          <AttachmentEditor items={items} change={change} />
-          <Button label="Save attachments" primary onPress={save} />
-          <Button label="Cancel" onPress={close} />
-        </ScrollView>
-      </SafeAreaView>
-    </Modal>
+    <View style={[styles.fill, { backgroundColor: p.bg }]}>
+      <ScrollView contentContainerStyle={styles.page}>
+        <AttachmentEditor items={items} change={change} />
+        <Button label="Save attachments" primary onPress={save} />
+        <Button label="Cancel" onPress={close} />
+      </ScrollView>
+    </View>
   );
 }

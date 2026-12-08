@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -10,46 +9,12 @@ import {
 } from 'react-native';
 import { useAppearance, useThemedStyles } from '../theme/ThemeProvider';
 import type { Tokens } from '../theme/themes';
-import { useWorkspace } from '../navigation/workspace';
 export function usePalette() {
   return useAppearance().palette;
 }
 export function useStyles() {
   return useThemedStyles(makeStyles);
 }
-function SettingsButton() {
-  const { openSettings } = useWorkspace(),
-    { palette, size } = useAppearance();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Settings"
-      hitSlop={4}
-      onPress={openSettings}
-      style={chrome.settingsButton}
-    >
-      <Image
-        accessible={false}
-        source={require('../assets/icons/settings.png')}
-        resizeMode="contain"
-        style={{ width: size(24), height: size(24), tintColor: palette.ink }}
-      />
-    </Pressable>
-  );
-}
-const chrome = StyleSheet.create({
-  settingsButton: {
-    minWidth: 44,
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  top: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-});
 const sans = Platform.OS === 'ios' ? 'DM Sans' : 'DMSans';
 export function Label({
   children,
@@ -64,27 +29,6 @@ export function Label({
 export function Rule() {
   const styles = useStyles();
   return <View style={styles.rule} />;
-}
-export function Masthead({
-  section,
-  title,
-  settings = false,
-}: {
-  settings?: boolean;
-  section: string;
-  title: string;
-}) {
-  const styles = useStyles();
-  return (
-    <View style={styles.header}>
-      <View style={chrome.top}>
-        <Label variant="caption">TIMORY / {section.toUpperCase()}</Label>
-        {settings && <SettingsButton />}
-      </View>
-      <Label variant="title">{title}</Label>
-      <Rule />
-    </View>
-  );
 }
 export function Button({
   label,

@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import * as db from '../../../database/repository';
-export function useBucketList(revision: number, refresh: () => void) {
+export function useBucketList(
+  revision: number,
+  refresh: () => void,
+  selected?: number,
+) {
   const [mode, setMode] = useState<'Discover' | 'Saved' | 'Lists'>('Discover'),
-    [selected, select] = useState<number>(),
     [all, setAll] = useState<db.Dream[]>([]),
     [lists, setLists] = useState<db.Collection[]>([]),
     [members, setMembers] = useState<number[]>([]),
@@ -49,7 +52,6 @@ export function useBucketList(revision: number, refresh: () => void) {
   return {
     mode,
     setMode,
-    select,
     lists,
     all,
     members,

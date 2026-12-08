@@ -3,19 +3,11 @@ import type { Tokens } from '../../../theme/themes';
 import React from 'react';
 import { StyleSheet, FlatList, View } from 'react-native';
 import type { Entry } from '../../../database/repository';
-import {
-  Button,
-  Card,
-  Field,
-  Label,
-  Masthead,
-  useStyles,
-} from '../../../components/ui';
+import { Button, Card, Field, Label, useStyles } from '../../../components/ui';
 import { useWorkspace } from '../../../navigation/workspace';
 import { EntryCard } from './EntryCard';
 import { monthName } from '../../../utils/journal';
 type Props = {
-  title: string;
   entries: Entry[];
   query: string;
   search: (query: string) => void;
@@ -23,7 +15,6 @@ type Props = {
   emptyHint: string;
 };
 export function EntryFeed({
-  title,
   entries,
   query,
   search,
@@ -42,7 +33,6 @@ export function EntryFeed({
       keyExtractor={entry => String(entry.id)}
       ListHeaderComponent={
         <View style={local.header}>
-          <Masthead settings section="Personal journal" title={title} />
           <View style={styles.row}>
             <Button
               label={searching ? 'Close search' : 'Search'}

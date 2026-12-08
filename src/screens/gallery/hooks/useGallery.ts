@@ -7,7 +7,6 @@ export function useGallery(
   changed: () => void,
 ) {
   const [photos, setPhotos] = useState<db.Photo[]>([]),
-    [selected, select] = useState<db.Photo>(),
     [status, report] = useState(''),
     [busy, setBusy] = useState(false),
     [more, setMore] = useState(false);
@@ -77,8 +76,6 @@ export function useGallery(
   }
   return {
     photos,
-    selected,
-    select,
     status,
     report,
     busy,

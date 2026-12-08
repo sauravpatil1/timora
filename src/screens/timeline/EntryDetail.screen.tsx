@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Share, View, ScrollView, Modal } from 'react-native';
+import { Alert, Share, View, ScrollView } from 'react-native';
 import {
   Button,
   Label,
@@ -10,7 +10,6 @@ import {
 import * as db from '../../database/repository';
 import { useWorkspace } from '../../navigation/workspace';
 import { AttachmentGallery } from '../../components/attachments/AttachmentGallery';
-import { SafeAreaView } from 'react-native-safe-area-context';
 export function EntryDetail({
   item,
   close,
@@ -34,93 +33,86 @@ export function EntryDetail({
     }
   }
   return (
-    <Modal onRequestClose={close} animationType="slide">
-      <SafeAreaView style={[styles.fill, { backgroundColor: palette.bg }]}>
-        <ScrollView contentContainerStyle={styles.page}>
-          <Button label="‹  Back" onPress={close} />
+    <View style={[styles.fill, { backgroundColor: palette.bg }]}>
+      <ScrollView contentContainerStyle={styles.page}>
+        <AttachmentGallery
+          items={item.attachments}
+          fallback={item.coverUri}
+          openFallback={
+            item.photoDay ? () => setGallery({ day: item.photoDay }) : undefined
+          }
+        />
+        <Label variant="caption">
+          {item.day} / {item.kind.toUpperCase()}
+        </Label>
 
-          <AttachmentGallery
-            items={item.attachments}
-            fallback={item.coverUri}
-            openFallback={
-              item.photoDay
-                ? () => setGallery({ day: item.photoDay })
-                : undefined
+        {!!item.place && <Label>{item.place}</Label>}
+        {item.latitude != null && item.longitude != null && (
+          <Label variant="caption">
+            {item.latitude.toFixed(6)}, {item.longitude.toFixed(6)}
+          </Label>
+        )}
+        <Rule />
+        {item.photoDay && (
+          <Button
+            label="View photos"
+            onPress={() => setGallery({ day: item.photoDay })}
+          />
+        )}
+        {!!item.body && (
+          <>
+            <Label variant="heading">Journal</Label>
+            <Label>{item.body}</Label>
+          </>
+        )}
+        {saved && (
+          <>
+            <Label variant="caption">SAVED ON THIS DEVICE</Label>
+            <Button primary label="Return to timeline" onPress={close} />
+          </>
+        )}
+        <View style={styles.row}>
+          <Button
+            label={liked ? 'Unfavourite' : 'Favourite'}
+            onPress={() =>
+              mutate(db.favorite(item.id), () => setLiked(v => !v))
             }
           />
-          <Label variant="caption">
-            {item.day} / {item.kind.toUpperCase()}
-          </Label>
-
-          <Label variant="title">{item.title}</Label>
-          {!!item.place && <Label>{item.place}</Label>}
-          {item.latitude != null && item.longitude != null && (
-            <Label variant="caption">
-              {item.latitude.toFixed(6)}, {item.longitude.toFixed(6)}
-            </Label>
-          )}
-          <Rule />
-          {item.photoDay && (
-            <Button
-              label="View photos"
-              onPress={() => setGallery({ day: item.photoDay })}
-            />
-          )}
-          {!!item.body && (
-            <>
-              <Label variant="heading">Journal</Label>
-              <Label>{item.body}</Label>
-            </>
-          )}
-          {saved && (
-            <>
-              <Label variant="caption">SAVED ON THIS DEVICE</Label>
-              <Button primary label="Return to timeline" onPress={close} />
-            </>
-          )}
-          <View style={styles.row}>
-            <Button
-              label={liked ? 'Unfavourite' : 'Favourite'}
-              onPress={() =>
-                mutate(db.favorite(item.id), () => setLiked(v => !v))
-              }
-            />
-            <Button
-              label="Edit"
-              onPress={() => {
-                openEditor(item.kind, item);
-              }}
-            />
-            <Button
-              label="Share"
-              onPress={() =>
-                Share.share({
-                  message: [item.title, item.body].filter(Boolean).join('\n'),
-                }).catch(() => Alert.alert('Sharing unavailable'))
-              }
-            />
-            <Button
-              label="Delete"
-              onPress={() =>
-                Alert.alert(
-                  'Delete this entry?',
-                  item.kind === 'Achievement'
-                    ? 'This also undoes completion of the experience.'
-                    : 'This removes the saved entry.',
-                  [
-                    { text: 'Cancel' },
-                    {
-                      text: 'Delete',
-                      style: 'destructive',
-                      onPress: () => mutate(db.removeEntry(item.id), close),
-                    },
-                  ],
-                )
-              }
-            />
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </Modal>
+          <Button
+            label="Edit"
+            onPress={() => {
+              openEditor(item.kind, item);
+            }}
+          />
+          <Button
+            label="Share"
+            onPress={() =>
+              Share.share({
+                message: [item.title, item.body].filter(Boolean).join('\n'),
+              }).catch(() => Alert.alert('Sharing unavailable'))
+            }
+          />
+          <Button
+            label="Delete"
+            onPress={() =>
+              Alert.alert(
+                'Delete this entry?',
+                item.kind === 'Achievement'
+                  ? 'This also undoes completion of the experience.'
+                  : 'This removes the saved entry.',
+                [
+                  { text: 'Cancel' },
+                  {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: () => mutate(db.removeEntry(item.id), close),
+                  },
+                ],
+              )
+            }
+          />
+        </View>
+      </ScrollView>
+    </View>
   );
 }

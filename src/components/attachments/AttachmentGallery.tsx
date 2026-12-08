@@ -1,3 +1,4 @@
+import { AppHeader } from '../AppHeader';
 import React, { useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -62,6 +63,7 @@ export function AttachmentGallery({
       {current && index !== undefined && (
         <Modal visible onRequestClose={() => select(undefined)}>
           <SafeAreaView style={local.viewer}>
+            <AppHeader title="Photo" back={() => select(undefined)} />
             <Text style={[styles.body, local.name]}>
               {current.name} · {index + 1} / {photos.length}
             </Text>

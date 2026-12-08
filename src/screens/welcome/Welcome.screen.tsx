@@ -10,7 +10,6 @@ export function WelcomeScreen({
   const styles = useStyles();
   return (
     <View style={[styles.page, styles.fill, local.center]}>
-      <Label variant="caption">TIMORY</Label>
       <Label variant="title">
         {stage === 'Welcome'
           ? 'Your life has a story.'

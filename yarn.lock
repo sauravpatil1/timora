@@ -1757,14 +1757,23 @@
     react-is "^19.3.1"
     use-latest-callback "^0.2.4"
 
-"@react-navigation/elements@^2.9.46":
-  version "2.9.46"
-  resolved "https://registry.npmjs.org/@react-navigation/elements/-/elements-2.9.46.tgz"
-  integrity sha512-jRu3EnJDesK2cAB7Sd02825ZwRL3tgG7FLBWG7hpPdxTAopu2aAMK7omPBgWuaGdp37eFusJGwTy6E6j6msWcw==
+"@react-navigation/elements@^2.9.46", "@react-navigation/elements@^2.9.47":
+  version "2.9.47"
+  resolved "https://registry.npmjs.org/@react-navigation/elements/-/elements-2.9.47.tgz"
+  integrity sha512-QQiiEkrlVpYG+PqXq78kGs9Ktp1Kr6eK/8HpndoGFDaM403wKI7yQ+K3dnlIsWdv+q0d2cvhYA3LkgL/WCuPlw==
   dependencies:
     color "^4.2.3"
     use-latest-callback "^0.2.4"
     use-sync-external-store "^1.7.0"
+
+"@react-navigation/native-stack@7.21.2":
+  version "7.21.2"
+  resolved "https://registry.npmjs.org/@react-navigation/native-stack/-/native-stack-7.21.2.tgz"
+  integrity sha512-JkpZZUcjp/MFS04TcWpO3/R7XGtrWqIERndlm3XHG9LAbXwOrBkpRKR+iVio5uDKL2xbVNwZj8sbkXEGm1H5Ew==
+  dependencies:
+    "@react-navigation/elements" "^2.9.47"
+    color "^4.2.3"
+    sf-symbols-typescript "^2.1.0"
 
 "@react-navigation/native@7.5.2":
   version "7.5.2"

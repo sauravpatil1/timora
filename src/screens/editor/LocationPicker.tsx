@@ -1,3 +1,4 @@
+import { AppHeader } from '../../components/AppHeader';
 import { useThemedStyles } from '../../theme/ThemeProvider';
 import type { Tokens } from '../../theme/themes';
 import React, { useState } from 'react';
@@ -10,13 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  Button,
-  Label,
-  Masthead,
-  usePalette,
-  useStyles,
-} from '../../components/ui';
+import { Button, Label, usePalette, useStyles } from '../../components/ui';
 import { JournalMap } from '../../components/map/JournalMap';
 
 import { parsePoint, initialMapCenter } from '../../utils/coordinates';
@@ -92,12 +87,12 @@ function Picker({
   return (
     <Modal animationType="slide" onRequestClose={close}>
       <SafeAreaView style={local.paper}>
+        <AppHeader title="Choose a location" back={close} />
         <ScrollView
           keyboardShouldPersistTaps="handled"
           scrollEnabled={scroll}
           contentContainerStyle={styles.page}
         >
-          <Masthead title="Choose a location" section="Map pin" />
           <Label>Tap the map or enter coordinates.</Label>
           <View
             style={local.map}

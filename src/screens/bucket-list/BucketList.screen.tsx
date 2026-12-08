@@ -1,38 +1,24 @@
+import { useAppNavigation } from '../../navigation/routes';
 import { useThemedStyles } from '../../theme/ThemeProvider';
 import type { Tokens } from '../../theme/themes';
 import { AttachmentGallery } from '../../components/attachments/AttachmentGallery';
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, FlatList, View, Pressable, Image } from 'react-native';
-import {
-  Button,
-  Card,
-  Field,
-  Label,
-  Masthead,
-  useStyles,
-} from '../../components/ui';
+import { Button, Card, Field, Label, useStyles } from '../../components/ui';
 import * as db from '../../database/repository';
-import { ExperienceScreen } from './Experience.screen';
 import { JournalCover } from '../../components/JournalCover';
 import { coverOf } from '../../utils/journal';
 import { useWorkspace } from '../../navigation/workspace';
 import { useBucketList } from './hooks/useBucketList';
-import {
-  EditAttachments,
-  type AttachmentTarget,
-} from './components/EditAttachments';
-export function BucketListScreen() {
+export function BucketListScreen({ listId }: { listId?: number } = {}) {
+  const nav = useAppNavigation();
   const styles = useStyles();
   const local = useThemedStyles(makeLocal);
   const { revision, refresh, openEditor: create } = useWorkspace();
-  const [target, setTarget] = useState<AttachmentTarget>();
-  const [experience, showExperience] = useState<number>();
   const {
     mode,
     setMode,
-    select,
     lists,
-    all,
     members,
     query,
     search,
@@ -41,27 +27,13 @@ export function BucketListScreen() {
     change,
     list,
     visible,
-  } = useBucketList(revision, refresh);
-  if (target)
-    return (
-      <EditAttachments
-        target={target}
-        close={() => setTarget(undefined)}
-        saved={() => {
-          setTarget(undefined);
-          refresh();
-        }}
-      />
-    );
-  const active = all.find(d => d.id === experience);
+  } = useBucketList(revision, refresh, listId);
+  function select(id: number) {
+    const item = lists.find(l => l.id === id);
+    if (item) nav.push('Collection', { id, title: item.title });
+  }
   return (
     <>
-      {active && (
-        <ExperienceScreen
-          dream={active}
-          close={() => showExperience(undefined)}
-        />
-      )}
       <FlatList
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.page}
@@ -69,11 +41,6 @@ export function BucketListScreen() {
         keyExtractor={d => String(d.id)}
         ListHeaderComponent={
           <View style={local.header}>
-            <Masthead
-              settings
-              section="Experiences"
-              title={list?.title ?? 'Bucket list'}
-            />
             {!list && mode === 'Discover' && lists[0] && (
               <Pressable
                 accessibilityRole="button"
@@ -110,7 +77,11 @@ export function BucketListScreen() {
                 <AttachmentGallery items={list.attachments} />
                 <Button
                   label="Edit attachments"
-                  onPress={() => setTarget({ ...list, owner: 'list' })}
+                  onPress={() =>
+                    nav.push('Attachments', {
+                      target: { ...list, owner: 'list' },
+                    })
+                  }
                 />
                 <Label>{list.body}</Label>
                 <Label variant="caption">
@@ -135,7 +106,6 @@ export function BucketListScreen() {
                   label={adding ? 'Show my list' : 'Choose experiences'}
                   onPress={() => setAdding(!adding)}
                 />
-                <Button label="All lists" onPress={() => select(undefined)} />
               </>
             ) : (
               <>
@@ -201,7 +171,7 @@ export function BucketListScreen() {
           <Card>
             <Pressable
               accessibilityRole="button"
-              onPress={() => showExperience(d.id)}
+              onPress={() => nav.push('Experience', { dream: d })}
               style={local.tile}
             >
               {coverOf(d) ? (

@@ -3,11 +3,11 @@ import { useIsFocused } from '@react-navigation/native';
 import { Alert } from 'react-native';
 import * as db from '../../../database/repository';
 import { useWorkspace } from '../../../navigation/workspace';
-export function useEntries() {
+export function useEntries(initialQuery = '') {
   const focused = useIsFocused();
   const { revision } = useWorkspace();
   const [items, setItems] = useState<db.Entry[]>([]),
-    [query, search] = useState('');
+    [query, search] = useState(initialQuery);
   useEffect(() => {
     if (!focused) return;
     let live = true;

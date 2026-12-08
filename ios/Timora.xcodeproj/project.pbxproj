@@ -7,9 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FB0000000000000000000002 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = FB000000000000000000000C; };
+		FB0000000000000000000001 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = FB000000000000000000000B; };
+		FB0000000000000000000000 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = FB000000000000000000000A; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		431700002CA45674006654EE /* AttachmentDocuments.mm in Sources */ = {isa = PBXBuildFile; fileRef = 431700012CA45674006654EE /* AttachmentDocuments.mm */; };
+		FB0000000000000000000016 /* TimoryTelemetry.m in Sources */ = {isa = PBXBuildFile; fileRef = FB0000000000000000000017 /* TimoryTelemetry.m */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		94F7C9B714A718310DA6BE9C /* ReactHeaders in Frameworks */ = {isa = PBXBuildFile; productRef = 512EBECF5434FD7A6AF7C967 /* ReactHeaders */;};
@@ -30,6 +34,7 @@
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = Timora/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Timora/AppDelegate.swift; sourceTree = "<group>"; };
 		431700012CA45674006654EE /* AttachmentDocuments.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = AttachmentDocuments.mm; path = Timora/AttachmentDocuments.mm; sourceTree = "<group>"; };
+		FB0000000000000000000017 /* TimoryTelemetry.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = TimoryTelemetry.m; path = Timora/TimoryTelemetry.m; sourceTree = "<group>"; };
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = Timora/SceneDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Timora/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		074F3370C5D61C114F081477 /* ReactNativeSPM.xcconfig */ = {
@@ -50,6 +55,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				94F7C9B714A718310DA6BE9C /* ReactHeaders in Frameworks */,
+				FB0000000000000000000002 /* FirebaseCore in Frameworks */,
+				FB0000000000000000000001 /* FirebaseCrashlytics in Frameworks */,
+				FB0000000000000000000000 /* FirebaseAnalytics in Frameworks */,
 				17CA21E30A8FFCB9D0FC1E35 /* ReactNativeHeaders in Frameworks */,
 				69A7AB74931112BD2779B631 /* ReactNativeDependenciesHeaders in Frameworks */,
 				D6BD17EA9023C9F39246B71F /* Autolinked in Frameworks */,
@@ -67,6 +75,7 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				431700012CA45674006654EE /* AttachmentDocuments.mm */,
+				FB0000000000000000000017 /* TimoryTelemetry.m */,
 				761780EE2CA45674006654EF /* SceneDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
@@ -128,6 +137,9 @@
 /* Begin PBXNativeTarget section */
 		13B07F861A680F5B00A75B9A /* Timora */ = {
 			packageProductDependencies = (
+				FB000000000000000000000C /* FirebaseCore */,
+				FB000000000000000000000B /* FirebaseCrashlytics */,
+				FB000000000000000000000A /* FirebaseAnalytics */,
 				512EBECF5434FD7A6AF7C967 /* ReactHeaders */,
 				920F69A9DF98D37C8308D020 /* ReactNativeHeaders */,
 				8332BE36B9C49BD2E49347C1 /* ReactNativeDependenciesHeaders */,
@@ -144,6 +156,7 @@
 				B174F870C259554596A4373B /* Embed React Native Flavored Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
+FB0000000000000000000018 /* Configure Firebase and upload dSYMs */,
 			);
 			buildRules = (
 			);
@@ -159,6 +172,7 @@
 /* Begin PBXProject section */
 		83CBB9F71A601CBA00E9B192 /* Project object */ = {
 			packageReferences = (
+				FB0000000000000000000014 /* firebase-ios-sdk */,
 				27BDE9D743CB351F53154525 /* XCLocalSwiftPackageReference "build/xcframeworks" */,
 				C2FECF1430FDAAE3BF355839 /* XCLocalSwiftPackageReference "build/generated/autolinking" */,
 				A700952B9A737913514EB28F /* XCLocalSwiftPackageReference "build/generated/ios" */,
@@ -206,6 +220,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+FB0000000000000000000018 = {isa = PBXShellScriptBuildPhase; name = "Configure Firebase and upload dSYMs"; shellPath = /bin/sh; shellScript = "/bin/sh \"$SRCROOT/Timora/firebase-build.sh\""; alwaysOutOfDate = 1; buildActionMask = 2147483647; runOnlyForDeploymentPostprocessing = 0; files = (); };
 		00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -275,6 +290,7 @@
 			files = (
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				431700002CA45674006654EE /* AttachmentDocuments.mm in Sources */,
+				FB0000000000000000000016 /* TimoryTelemetry.m in Sources */,
 				761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -304,6 +320,8 @@
 					"-ObjC",
 					"-lc++",
 				);
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
 				PRODUCT_NAME = Timora;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -335,6 +353,8 @@
 					"-ObjC",
 					"-lc++",
 				);
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
 				PRODUCT_NAME = Timora;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -505,6 +525,10 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCRemoteSwiftPackageReference section */
+		FB0000000000000000000014 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git"; requirement = {kind = exactVersion; version = 13.2.0; }; };
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCLocalSwiftPackageReference section */
 		27BDE9D743CB351F53154525 /* XCLocalSwiftPackageReference "build/xcframeworks" */ = {isa = XCLocalSwiftPackageReference; relativePath = build/xcframeworks;};
 		C2FECF1430FDAAE3BF355839 /* XCLocalSwiftPackageReference "build/generated/autolinking" */ = {isa = XCLocalSwiftPackageReference; relativePath = build/generated/autolinking;};
@@ -512,6 +536,9 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		FB000000000000000000000C /* FirebaseCore */ = {isa = XCSwiftPackageProductDependency; package = FB0000000000000000000014; productName = FirebaseCore; };
+		FB000000000000000000000B /* FirebaseCrashlytics */ = {isa = XCSwiftPackageProductDependency; package = FB0000000000000000000014; productName = FirebaseCrashlytics; };
+		FB000000000000000000000A /* FirebaseAnalytics */ = {isa = XCSwiftPackageProductDependency; package = FB0000000000000000000014; productName = FirebaseAnalytics; };
 		512EBECF5434FD7A6AF7C967 /* ReactHeaders */ = {isa = XCSwiftPackageProductDependency; package = 27BDE9D743CB351F53154525 /* XCLocalSwiftPackageReference "build/xcframeworks" */; productName = ReactHeaders;};
 		920F69A9DF98D37C8308D020 /* ReactNativeHeaders */ = {isa = XCSwiftPackageProductDependency; package = 27BDE9D743CB351F53154525 /* XCLocalSwiftPackageReference "build/xcframeworks" */; productName = ReactNativeHeaders;};
 		8332BE36B9C49BD2E49347C1 /* ReactNativeDependenciesHeaders */ = {isa = XCSwiftPackageProductDependency; package = 27BDE9D743CB351F53154525 /* XCLocalSwiftPackageReference "build/xcframeworks" */; productName = ReactNativeDependenciesHeaders;};

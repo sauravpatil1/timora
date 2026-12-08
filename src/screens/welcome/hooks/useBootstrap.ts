@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { reportStartupFailure } from '../../../navigation/telemetry';
 import * as db from '../../../database/repository';
 import type { ThemeName } from '../../../theme/themes';
 export function useBootstrap() {
@@ -13,6 +14,7 @@ export function useBootstrap() {
       setInitialTheme(await db.loadTheme());
       setStage((await db.onboarded()) ? 'Ready' : 'Welcome');
     } catch {
+      reportStartupFailure();
       setStage('Error');
     }
   }

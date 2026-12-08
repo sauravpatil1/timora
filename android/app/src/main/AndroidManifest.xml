@@ -16,6 +16,7 @@
       android:theme="@style/AppTheme"
       android:usesCleartextTraffic="${usesCleartextTraffic}"
       android:supportsRtl="true">
+      <meta-data android:name="google_analytics_automatic_screen_reporting_enabled" android:value="false"/>
       <meta-data android:name="com.google.android.geo.API_KEY" android:value="@string/timory_maps_key"/>
       <activity
         android:name=".MainActivity"

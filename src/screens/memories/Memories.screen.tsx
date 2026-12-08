@@ -1,3 +1,4 @@
+import { useAppNavigation } from '../../navigation/routes';
 import React, { useState } from 'react';
 import {
   StyleSheet,
@@ -6,33 +7,22 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { Button, Field, Label, Masthead, useStyles } from '../../components/ui';
+import { Button, Field, Label, useStyles } from '../../components/ui';
 import { JournalCover } from '../../components/JournalCover';
 import { useWorkspace } from '../../navigation/workspace';
 import { coverOf, monthName, photoCaption } from '../../utils/journal';
 import { useEntries } from '../timeline/hooks/useEntries';
-import { StoryAlbum } from '../../components/StoryAlbum';
 export function MemoriesScreen() {
   const styles = useStyles();
   const { items, query, search } = useEntries(),
     { openEntry, openEditor } = useWorkspace();
-  const [album, setAlbum] = useState(''),
-    [favorites, filter] = useState(false),
+  const nav = useAppNavigation();
+  const [favorites, filter] = useState(false),
     [searching, toggle] = useState(false);
   const all = items.filter(i => !favorites || i.favorite),
     months = [...new Set(all.map(i => i.day.slice(0, 7)))],
-    entries = all.filter(i => !album || i.day.startsWith(album));
+    entries = all;
   const width = useWindowDimensions().width - 2 * styles.page.paddingHorizontal;
-  if (album)
-    return (
-      <StoryAlbum
-        title={monthName(album + '-01').split(' ')[0] + ' on film'}
-        section={monthName(album + '-01')}
-        back="Memories"
-        close={() => setAlbum('')}
-        entries={entries}
-      />
-    );
   return (
     <FlatList
       contentContainerStyle={styles.page}
@@ -42,7 +32,6 @@ export function MemoriesScreen() {
       keyExtractor={i => String(i.id)}
       ListHeaderComponent={
         <View style={local.header}>
-          <Masthead settings title="Memories" section="Photo collections" />
           <View style={styles.row}>
             <Button
               primary={favorites}
@@ -60,7 +49,7 @@ export function MemoriesScreen() {
           {searching && (
             <Field label="Search memories" value={query} change={search} />
           )}
-          {!album && months.length > 0 && (
+          {months.length > 0 && (
             <FlatList
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -71,7 +60,9 @@ export function MemoriesScreen() {
                 return (
                   <Pressable
                     accessibilityRole="button"
-                    onPress={() => setAlbum(m)}
+                    onPress={() =>
+                      nav.push('Month', { month: m, favorites, query })
+                    }
                     style={[local.album, { width }]}
                   >
                     <JournalCover
@@ -91,9 +82,7 @@ export function MemoriesScreen() {
               }}
             />
           )}
-          <Label variant="heading">
-            {album ? 'In this album' : 'From your journal'}
-          </Label>
+          <Label variant="heading">From your journal</Label>
         </View>
       }
       ListEmptyComponent={

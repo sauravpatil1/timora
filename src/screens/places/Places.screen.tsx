@@ -1,18 +1,17 @@
+import { useAppNavigation } from '../../navigation/routes';
 import { useThemedStyles } from '../../theme/ThemeProvider';
 import type { Tokens } from '../../theme/themes';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  BackHandler,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
 import { useWorkspace } from '../../navigation/workspace';
-import { Button, Field, Label, Masthead, useStyles } from '../../components/ui';
+import { Button, Field, Label, useStyles } from '../../components/ui';
 import { JournalMap } from '../../components/map/JournalMap';
 import { placesViewport } from '../../utils/coordinates';
 import { type PlacePin } from '../../components/map/PinPrint';
@@ -63,14 +62,16 @@ function buildPlaces(entries: Entry[], photos: PhotoPlace[]) {
   }
   return [...groups.values()];
 }
-export function PlacesScreen() {
+export function PlacesScreen({
+  selected,
+  browse = false,
+}: { selected?: string; browse?: boolean } = {}) {
+  const nav = useAppNavigation();
   const styles = useStyles();
   const local = useThemedStyles(makeLocal);
   const { items } = useEntries(),
     { revision, openGallery, openEditor } = useWorkspace();
   const [photos, setPhotos] = useState<PhotoPlace[]>([]),
-    [selected, select] = useState(''),
-    [browse, setBrowse] = useState(false),
     [query, search] = useState(''),
     [mapTouch, touch] = useState(false);
   const { height, width } = useWindowDimensions();
@@ -90,26 +91,15 @@ export function PlacesScreen() {
     pins = groups.filter(g => !g.id.startsWith('name:')),
     active = groups.find(g => g.id === selected);
   const viewport = placesViewport(pins, width, mapHeight);
-  useFocusEffect(
-    React.useCallback(() => {
-      if (!browse || active) return;
-      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        setBrowse(false);
-        return true;
-      });
-      return () => sub.remove();
-    }, [browse, active]),
-  );
+  function select(id: string) {
+    const place = groups.find(g => g.id === id);
+    if (place) nav.push('Place', { id, title: place.label });
+  }
+  if (selected && !active) return <View />;
   if (active)
     return (
       <View style={styles.fill}>
-        <StoryAlbum
-          title={active.label}
-          section="Place album"
-          entries={active.entries}
-          back="Places"
-          close={() => select('')}
-        />
+        <StoryAlbum entries={active.entries} />
         <View style={local.actions}>
           {active.photos && (
             <Button
@@ -133,8 +123,6 @@ export function PlacesScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.page}
       >
-        <Button label="‹  Places map" onPress={() => setBrowse(false)} />
-        <Masthead settings title="Place albums" section="Location index" />
         <Field label="Find a place" value={query} change={search} />
         {groups
           .filter(g => g.label.toLowerCase().includes(query.toLowerCase()))
@@ -170,9 +158,6 @@ export function PlacesScreen() {
       : groups.length + ' places to revisit';
   return (
     <ScrollView scrollEnabled={!mapTouch} contentContainerStyle={local.page}>
-      <View style={local.header}>
-        <Masthead settings title="Places" section="Location index" />
-      </View>
       <View
         style={[local.map, { height: mapHeight }]}
         onTouchStart={() => touch(true)}
@@ -205,7 +190,7 @@ export function PlacesScreen() {
         {groups.length > 0 ? (
           <Button
             label="Browse place memories   →"
-            onPress={() => setBrowse(true)}
+            onPress={() => nav.push('PlaceAlbums')}
           />
         ) : (
           <Button

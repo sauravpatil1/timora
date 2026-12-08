@@ -1,3 +1,4 @@
+import { AppHeader } from '../AppHeader';
 import { useThemedStyles } from '../../theme/ThemeProvider';
 import type { Tokens } from '../../theme/themes';
 import React, { useRef, useState } from 'react';
@@ -14,7 +15,7 @@ import {
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { requestAccess } from '../../screens/gallery/services/library';
 import type { Attachment } from '../../database/repository';
-import { Masthead, Button, Label, useStyles } from '../ui';
+import { Button, Label, useStyles } from '../ui';
 import { pickDocuments, openDocument } from './documents';
 import { SafeAreaView } from 'react-native-safe-area-context';
 type Props = {
@@ -98,8 +99,8 @@ export function AttachmentEditor({ items, change }: Props) {
       {page && (
         <Modal animationType="slide" onRequestClose={() => setPage(undefined)}>
           <SafeAreaView style={[styles.fill, local.paper]}>
+            <AppHeader title="Choose photos" back={() => setPage(undefined)} />
             <ScrollView contentContainerStyle={styles.page}>
-              <Masthead title="Choose photos" section="Device library" />
               {page.length === 0 && (
                 <Label>No accessible photos in your library.</Label>
               )}

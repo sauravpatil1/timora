@@ -5,7 +5,6 @@ export function TimelineScreen() {
   const { items, query, search } = useEntries();
   return (
     <EntryFeed
-      title="My timeline"
       entries={items}
       query={query}
       search={search}
