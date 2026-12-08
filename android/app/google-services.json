@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "271935405582",
+    "project_id": "timora-d39d9",
+    "storage_bucket": "timora-d39d9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:271935405582:android:709b471d5127ef9b75465f",
+        "android_client_info": {
+          "package_name": "com.timora"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDitGSr32ZaK7Qy4P2iq72_3YV0clncKJA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

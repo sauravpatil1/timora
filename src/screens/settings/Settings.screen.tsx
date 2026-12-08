@@ -1,5 +1,13 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { Button, Label, useStyles } from '../../components/ui';
 import { useAppearance } from '../../theme/ThemeProvider';
 import { themes, type ThemeName } from '../../theme/themes';
@@ -56,6 +64,14 @@ export function SettingsScreen({ close }: { close: () => void }) {
             );
           })}
         </View>
+        <Button
+          label="Privacy Policy"
+          onPress={() =>
+            Linking.openURL(
+              'https://sauravpatil1.github.io/timora-privacy/',
+            ).catch(() => Alert.alert('Could not open the privacy policy'))
+          }
+        />
         <Button primary label="Done" onPress={close} />
       </ScrollView>
     </View>

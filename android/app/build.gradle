@@ -2,6 +2,12 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
+def uploadSigning = new Properties()
+def uploadSigningFile = new File(gradle.gradleUserHomeDir, "timora-upload.properties")
+if (uploadSigningFile.isFile()) {
+    uploadSigningFile.withInputStream { uploadSigning.load(it) }
+}
+
 if (file("google-services.json").isFile()) {
     apply plugin: "com.google.gms.google-services"
     apply plugin: "com.google.firebase.crashlytics"
@@ -93,6 +99,14 @@ android {
         versionName "1.0"
     }
     signingConfigs {
+        if (!uploadSigning.isEmpty()) {
+            release {
+                storeFile file(uploadSigning.getProperty("storeFile"))
+                storePassword uploadSigning.getProperty("storePassword")
+                keyAlias uploadSigning.getProperty("keyAlias")
+                keyPassword uploadSigning.getProperty("keyPassword")
+            }
+        }
         debug {
             storeFile file('debug.keystore')
             storePassword 'android'
@@ -105,9 +119,9 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            if (!uploadSigning.isEmpty()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
